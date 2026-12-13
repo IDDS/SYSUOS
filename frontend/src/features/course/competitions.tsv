@@ -1,0 +1,75 @@
+信息来源	赛道	年份	奖项或参赛说明	学校	队名	展示名	延伸知识点	作品网址	赛题网址（可选）	赛事平台（可选）
+项目仓库	内核实现	2026	三等奖（项目自述）			ya2yos	内核,页表,调度,页缓存	https://github.com/ya2yo/oskernel2026-ya2yos
+项目仓库	内核实现	2026	参赛项目	河南理工大学	外卖只点拼好饭	OSKernel2026 · SubsToKernel 改进	内核,系统调用	https://github.com/Laonvren41/OSKernel2026
+项目仓库	功能挑战	2026	参赛项目	中山大学		SLIM-ARC · 低内存推理	物理内存,工作集,页面置换	https://github.com/Nexa-Language/SLIM-ARC
+项目仓库	功能挑战	2026	参赛项目			Agent-Mem-IO · 向量检索 I/O	输入输出,固态硬盘,页缓存	https://github.com/ouyangyipeng/Agent-Mem-IO
+项目仓库	功能挑战	2026	参赛项目			agent-aware · 磁盘向量检索	存储设备,输入输出,工作集	https://github.com/TokaiTeio666/agent-aware
+项目仓库	区域赛	2026	华东 · 应用开发			openEuler CPU 配额与性能分析	调度指标,调度,进程	https://github.com/Beejiaang/os-design-2026-east-china
+项目仓库	区域赛	2026	中西部与华南 · 内核实现	长江师范学院	KC天一	X-KC 双架构内核	内核,系统调用	https://gitlab.eduxiji.net/T2026106479912945/oskernel2026-x-kc
+赛事名单	内核实现	2025	一等奖	哈尔滨工业大学（深圳）	Del0n1x	Del0n1x	内核,系统调用	https://gitlab.eduxiji.net/educg-group-36002-2710490/T202518123995600-2523
+赛事名单	内核实现	2025	一等奖	哈尔滨工业大学（深圳）	Chronix	Chronix	内核,系统调用	https://gitlab.eduxiji.net/educg-group-36002-2710490/T202518123995568-675
+赛事名单	内核实现	2025	一等奖	哈尔滨工业大学（深圳）	rustflyer	rustflyer	内核,系统调用	https://gitlab.eduxiji.net/educg-group-36002-2710490/T202518123995755-2974
+赛事名单	内核实现	2025	一等奖	杭州电子科技大学	NoAxiom	NoAxiom OS	内核,系统调用,进程创建,线程,管道	https://github.com/NoAxiom/NoAxiom-OS		https://gitlab.eduxiji.net/educg-group-36002-2710490/T202510336995214-148
+赛事名单	内核实现	2025	一等奖	杭州电子科技大学	StarryX	StarryX	内核,系统调用	https://gitlab.eduxiji.net/educg-group-36002-2710490/T202510336995486-3037
+赛事名单	内核实现	2025	一等奖	清华大学	Starry Mix	Starry Mix	内核,系统调用	https://gitlab.eduxiji.net/educg-group-36002-2710490/starry-mix
+赛事名单	内核实现	2025	一等奖	清华大学	undefined	undefined 队	内核,系统调用	https://gitlab.eduxiji.net/educg-group-36002-2710490/T202510003995291-2331
+赛事名单	内核实现	2025	一等奖（MVP）	哈尔滨工业大学	火箭队	火箭队	内核,系统调用	https://gitlab.eduxiji.net/educg-group-36002-2710490/T202510213995926-2475
+赛事名单	功能挑战	2025	一等奖	中山大学	AAA逸仙os维修	用 eBPF 分析 AI 工作负载	调度,系统调用,进程,内核	https://gitlab.eduxiji.net/educg-group-35717-2721707/T202510558995561-3449	https://github.com/oscomp/proj275-eBPF-for-AI-ML-tracking-and-performance-analysis
+赛事名单	功能挑战	2025	一等奖	电子科技大学	好电兵	可信 GPU 计算	访问控制,最小权限	https://gitlab.eduxiji.net/educg-group-35717-2721707/T202510614995171-2032	https://github.com/oscomp/proj325-GPU-computing-framework
+赛事名单	功能挑战	2025	一等奖	华中科技大学	PriChain	Linux 锁优先级传递	优先级反转,互斥锁,同步	https://gitlab.eduxiji.net/educg-group-35717-2721707/T202510487995460-1401	https://github.com/oscomp/proj62-linux-lock-priority-inheritance
+赛事名单	功能挑战	2025	一等奖	南京工业大学	蒸蒸日上-	F2FS 与 EROFS 的大 folio 支持	典型文件系统,页缓存,分页	https://gitlab.eduxiji.net/educg-group-35717-2721707/T202510291995138-1303	https://github.com/oscomp/proj284-F2fs-and-erofs-support-large-folios
+赛事名单	功能挑战	2025	一等奖	哈尔滨工业大学（深圳）	FastPoke	eBPF 用户态文件系统	文件系统,用户态与内核态,目录	https://gitlab.eduxiji.net/educg-group-35717-2721707/T202518123995581-1437	https://github.com/oscomp/proj289-High-performance-user-mode-file-system
+赛事名单	功能挑战	2025	一等奖	哈尔滨工业大学（深圳）	黑天鹅	用大模型分析 kdump 内核崩溃	异常,内核	https://gitlab.eduxiji.net/educg-group-35717-2721707/T202518123995935-3027	https://github.com/oscomp/proj352-LLM-based-kdump-analysis
+赛事名单	功能挑战	2025	一等奖	哈尔滨工业大学（深圳）	我重生了这一世我要夺回属于我的OS赛冠军	堆异常检测	物理内存,外部碎片,地址空间	https://gitlab.eduxiji.net/educg-group-35717-2721707/T202518123996325-1031	https://github.com/oscomp/proj248-heap_detection
+赛事名单	功能挑战	2025	一等奖	西北工业大学	GPNPU	飞腾平台 Type-1 虚拟机监控器	虚拟机,虚拟化	https://gitlab.eduxiji.net/educg-group-35717-2721707/T202510699996114-4009	https://github.com/oscomp/Proj410--Type-1-Hypervisor-
+赛事名单	内核实现	2024	一等奖	哈尔滨工业大学（深圳）	Phoenix	Phoenix	内核,系统调用	https://gitlab.eduxiji.net/educg-group-26010-2376550/T202418123993075-2940
+赛事名单	内核实现	2024	一等奖	哈尔滨工业大学	练习时长两年半	练习时长两年半	内核,系统调用	https://gitlab.eduxiji.net/educg-group-26010-2376550/T202410213992712-3123
+赛事名单	内核实现	2024	一等奖	上海交通大学	ChCore	ChCore	内核,系统调用	https://gitlab.eduxiji.net/educg-group-26010-2376550/T202410248992613-106
+赛事名单	内核实现	2024	一等奖	华中科技大学	RustTrustHuster	RustTrustHuster	内核,系统调用	https://gitlab.eduxiji.net/educg-group-26010-2376550/T202410487992457-1800
+赛事名单	内核实现	2024	一等奖	杭州电子科技大学	Pantheon	Pantheon	内核,系统调用	https://gitlab.eduxiji.net/educg-group-26010-2376550/T202410336992584-3678
+赛事名单	内核实现	2024	一等奖	西北工业大学	NPUcore-IMPACT!!!	NPUcore-IMPACT	内核,文件系统,设备驱动,中断	https://github.com/Fediory/NPUcore-IMPACT		https://gitlab.eduxiji.net/educg-group-26011-2376549/T202410699992496-312
+赛事名单	功能挑战	2024	一等奖	电子科技大学	努力拼搏	将 ROS 2 移植到 SylixOS	进程间通信,线程	https://gitlab.eduxiji.net/educg-group-26009-2210132/T202410614992752-2330	https://github.com/oscomp/proj91-ROS2-porting-to-SylixOS
+赛事名单	功能挑战	2024	一等奖	中国科学技术大学	啥啥都队	龙架构 QEMU 插桩工具	虚拟机,虚拟化	https://gitlab.eduxiji.net/educg-group-26009-2210132/T202410358992583-2334	https://github.com/oscomp/proj333-la-qemu-instrument
+赛事名单	功能挑战	2024	一等奖	华东师范大学	Moca-Mola	简易操作系统实现	内核,系统调用	https://gitlab.eduxiji.net/educg-group-26009-2210132/T202410269992625-1307	https://github.com/oscomp/proj207-new-os
+赛事名单	功能挑战	2024	一等奖	华中科技大学	RRAM	龙架构上的 PA 系统实验	系统概述,异常	https://gitlab.eduxiji.net/educg-group-26009-2210132/T202410487992568-4027	https://github.com/oscomp/proj241-la-pa
+赛事名单	功能挑战	2024	一等奖	上海建桥学院	旋转轮椅	飞腾派 ArceOS 智能车驱动	设备驱动,输入输出	https://gitlab.eduxiji.net/educg-group-26009-2210132/T202412799992620-3566	https://github.com/oscomp/proj311-ArceOS
+赛事名单	功能挑战	2024	一等奖	华中科技大学	HUSTer	Rust 框内核实践	内核,用户态与内核态	https://gitlab.eduxiji.net/educg-group-26009-2210132/T202410487992563-2797	https://github.com/oscomp/proj306-Rust-OS-for-Framekernel-Architecture
+赛事名单	功能挑战	2024	一等奖	清华大学	金博老师yyds	可组合的内核组件	内核,系统概述	https://gitlab.eduxiji.net/educg-group-26009-2210132/T202410003993220-1450	https://github.com/oscomp/proj226-tangram-kernel-components-frameworks
+赛事名单	内核实现	2023	特等奖	西安交通大学	PLNTRY	PLNTRY · umi	内核,系统调用	https://gitlab.eduxiji.net/PLNTRY/OSKernel2023-umi
+赛事名单	内核实现	2023	一等奖	北京航空航天大学	种田队	种田队	内核,系统调用	https://gitlab.eduxiji.net/202310006101080/zhongtianos
+赛事名单	内核实现	2023	一等奖	北京理工大学	Alien	Alien	内核,系统调用	https://gitlab.eduxiji.net/202310007101563/Alien
+赛事名单	内核实现	2023	一等奖	哈尔滨工业大学（深圳）	Titanix	Titanix	内核,系统调用	https://gitlab.eduxiji.net/202318123101314/oskernel2023-Titanix
+赛事名单	内核实现	2023	一等奖	河南科技大学	你说对不队	你说对不队 · ByteOS	内核,系统调用	https://gitlab.eduxiji.net/202310464101015/oskernel2023-byteos
+赛事名单	功能挑战	2023	特等奖	北京工商大学	trap_handler	Rust 内核源码调试器	异常,内核	https://gitlab.eduxiji.net/educg-group-17066-1466467/202310011111450-3174	https://github.com/oscomp/proj158-rust-debugger
+赛事名单	功能挑战	2023	一等奖	西南大学	SWuOS	龙架构 PCRE2 即时编译	地址空间,虚拟内存	https://gitlab.eduxiji.net/educg-group-17066-1466467/202310635111154-3219	https://github.com/oscomp/proj211-la-pcre2
+赛事名单	功能挑战	2023	一等奖	哈尔滨工业大学（深圳）	COS	基于 CFS 的用户态调度	调度,调度指标,线程	https://gitlab.eduxiji.net/educg-group-17066-1466467/202318123111334-1848	https://github.com/oscomp/proj134-CFS-based-userspace-scheduler
+赛事名单	功能挑战	2023	一等奖	哈尔滨工业大学（深圳）	BugMaker	基于 SPDK 的多路径 I/O	输入输出,存储设备,固态硬盘	https://gitlab.eduxiji.net/educg-group-17066-1466467/202318123111333-935	https://github.com/oscomp/proj113-spdk-based-io-multi-path
+赛事名单	功能挑战	2023	一等奖	哈尔滨工业大学（深圳）	BoesFS	用 eBPF 优化 FUSE 文件系统	文件系统,用户态与内核态,输入输出	https://gitlab.eduxiji.net/educg-group-17066-1466467/202318123111316-368	https://github.com/oscomp/proj201-ebpf-optimize
+赛事名单	功能挑战	2023	一等奖	西北工业大学	R-PRO	将 React UI 移植到 OneOS	输入输出,线程	https://gitlab.eduxiji.net/educg-group-17066-1466467/202310699111743-3689	https://github.com/oscomp/proj193-port-reactui-on-OneOS
+赛事名单	功能挑战	2023	一等奖	华中科技大学	nopnop	eBPF 轻量级资源隔离	容器,访问控制	https://gitlab.eduxiji.net/educg-group-17066-1466467/202310487111089-405	https://github.com/oscomp/proj227-Lightweight-resource-isolation-technology-based-on-eBPF
+赛事名单	内核实现	2022	一等奖	杭州电子科技大学	进击のOS	进击のOS	内核,系统调用	https://gitlab.eduxiji.net/educg-group-14239-914332/os
+赛事名单	内核实现	2022	一等奖	哈尔滨工业大学（深圳）	OopS	OopS	内核,系统调用	https://gitlab.eduxiji.net/educg-group-14239-914332/oskernel2022-oops
+赛事名单	内核实现	2022	一等奖	哈尔滨工业大学（深圳）	FTL OS	FTL OS	内核,系统调用	https://gitlab.eduxiji.net/educg-group-14157-894146/oskernel2022-ftlos
+赛事名单	内核实现	2022	一等奖	清华大学	Maturin	Maturin	内核,系统调用	https://gitlab.eduxiji.net/educg-group-14239-914332/scPointer-812
+赛事名单	内核实现	2022	一等奖	北京航空航天大学	图漏图森破	图漏图森破	内核,系统调用	https://gitlab.eduxiji.net/educg-group-14239-914332/oskernel2022-x
+赛事名单	内核实现	2022	一等奖	西北工业大学	NPUcore	NPUcore	内核,系统调用	https://gitlab.eduxiji.net/educg-group-14238-914330/oskernel2022-npucore
+赛事名单	功能挑战	2022	一等奖	清华大学	QUINT	FPGA 用户态中断	中断,用户态与内核态	https://gitlab.eduxiji.net/educg-group-12099-788067/xxy-2418	https://github.com/oscomp/proj6-user-level-interrupt
+赛事名单	功能挑战	2022	一等奖	浙江大学	牛校牛子队	用 eBPF 监测容器行为	容器,系统调用	https://gitlab.eduxiji.net/educg-group-12099-788067/zhangdiandian-389	https://github.com/oscomp/proj118-eBPF-based-monitor-for-container
+赛事名单	功能挑战	2022	一等奖	浙江大学	金角银角与钝角	虚拟机二阶段哈希页表	页表,虚拟机,TLB	https://gitlab.eduxiji.net/educg-group-12099-788067/facinating-486	https://github.com/oscomp/proj121-page-table-using-hashtable
+赛事名单	功能挑战	2022	一等奖	哈尔滨工业大学（深圳）	LMY	操作系统异常检测	系统概述,内核	https://gitlab.eduxiji.net/educg-group-12099-788067/CH3CHOHCH3-441	https://github.com/oscomp/proj120-anomaly-detection-for-os
+赛事名单	功能挑战	2022	一等奖	厦门大学	SwornDisk	可信执行环境与存储保护	访问控制,存储设备	https://gitlab.eduxiji.net/educg-group-12099-788067/lnhoo-406	https://github.com/oscomp/proj47-tee-os
+赛事名单	功能挑战	2022	一等奖	中国科学技术大学	涛羊羊队	龙架构 seL4 微内核移植	内核,进程间通信	https://gitlab.eduxiji.net/educg-group-12099-788067/qtliu-857	https://github.com/oscomp/proj97-la-seL4
+项目仓库	内核实现	2022	二等奖（项目自述）			RongOS	物理内存,进程,文件系统,写时复制	https://github.com/jklincn/RongOS
+赛事名单	嵌入式 GUI	2022	一等奖			VUHFRadio	输入输出,设备驱动,中断	https://github.com/NotBlackMagic/VUHFRadioGUI
+赛事名单	嵌入式 GUI	2022	二等奖			Guitar Pedals	输入输出,阻塞与唤醒,线程	https://github.com/Varanda-Labs/rt-thread/tree/guitar-pedals
+赛事名单	嵌入式 GUI	2022	二等奖			电子相册	页缓存,输入输出,文件系统	https://github.com/piaoxuebingfeng/rt-thread-lvgl-album
+赛事名单	嵌入式 GUI	2022	三等奖			ADAS 驾驶辅助面板	输入输出,设备驱动	https://github.com/CoreBoxer/ADAS_panel
+赛事名单	嵌入式 GUI	2022	三等奖			Ovni · 物联网设备控制	输入输出,线程	https://github.com/jeancode/Ovni_NuvotonN9h30
+赛事名单	嵌入式 GUI	2022	三等奖			智能控制网关	设备驱动,输入输出	https://github.com/dingning/rt1060_lvgl
+赛事名单	嵌入式 GUI	2022	三等奖			便携式设备库存管理	文件系统,输入输出	https://github.com/chengjili/components-lib
+赛事名单	嵌入式 GUI	2022	三等奖			ElectronBili	输入输出,线程	https://gitee.com/sytnocui/ElectronBili
+赛事名单	内核实现	2021	一等奖	哈尔滨工业大学（深圳）	UltraOS	UltraOS	内核,系统调用	https://gitlab.eduxiji.net/ultrateam/ultraos
+赛事名单	内核实现	2021	一等奖	华中科技大学	3Los	3Los · xv6-k210	内核,系统调用	https://gitlab.eduxiji.net/retrhelo/xv6-k210
+赛事名单	内核实现	2021	一等奖	中国科学院大学	404小队	404小队	内核,系统调用	https://gitlab.eduxiji.net/HappyEric/oskernel2021-404
+赛事名单	功能挑战	2021	一等奖	哈尔滨工业大学（深圳）	HoitFS	面向 NOR Flash 的文件系统	文件系统,存储设备	https://gitlab.eduxiji.net/Deadpool/project325618-47064	https://github.com/oscomp/proj32-NorFlash-FileSystem-on-SylixOS
+赛事名单	功能挑战	2021	一等奖	清华大学	鲲筋烤	用户态中断与内核优化	中断,用户态与内核态	https://gitlab.eduxiji.net/carbon/project325618-89175	https://github.com/oscomp/proj6-user-level-interrupt

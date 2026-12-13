@@ -1,0 +1,478 @@
+[
+  {
+    "chapter": "第 1 章 · 计算机系统概述",
+    "venue": "SC",
+    "year": 2003,
+    "authors": "Fabrizio Petrini 等",
+    "title": "The Case of the Missing Supercomputer Performance: Achieving Optimal Performance on the 8,192 Processors of ASCI Q",
+    "topic": "一个慢节点能拖住多少人？",
+    "idea": "并行程序要等所有参与者到齐。一个节点上的系统活动，可能把局部停顿放大成集体等待。",
+    "flow": [
+      "节点甲先到",
+      "节点乙被打断",
+      "全体等乙"
+    ],
+    "read": "对比不同节点上系统活动的时间分布，找出同步等待从哪里开始。",
+    "question": "若每个节点都暂停一次，同时暂停和错开暂停的代价一样吗？",
+    "url": "https://www.cs.umd.edu/class/fall2019/cmsc714/readings/Petrini-noise.pdf"
+  },
+  {
+    "chapter": "第 2 章 · 操作系统结构",
+    "venue": "SOSP",
+    "year": 2009,
+    "authors": "Andrew Baumann 等",
+    "title": "The Multikernel: A New OS Architecture for Scalable Multicore Systems",
+    "topic": "内核也能像分布式系统那样工作吗？",
+    "idea": "多内核架构让不同核心显式传递消息，并在需要处维护状态副本。",
+    "flow": [
+      "核心甲改状态",
+      "发送更新消息",
+      "核心乙同步"
+    ],
+    "read": "观察地址空间发生变化时，各核心如何协调自己的状态。",
+    "question": "如果两个核心同时改动同一份状态，谁来决定更新顺序？",
+    "url": "https://www.sigops.org/s/conferences/sosp/2009/papers/baumann-sosp09.pdf"
+  },
+  {
+    "chapter": "第 2 章 · 操作系统结构",
+    "venue": "OSDI",
+    "year": 2025,
+    "authors": "Till Miemietz 等",
+    "title": "MettEagle: Costs and Benefits of Implementing Containers on Microkernels",
+    "topic": "微内核怎样承载容器？",
+    "idea": "MettEagle 在 L4Re 上实现容器服务，研究系统服务的放置方式怎样影响隔离和开销。",
+    "flow": [
+      "容器内应用",
+      "用户态服务",
+      "微内核"
+    ],
+    "read": "把概念上的权限边界和论文实际测量的开销分别标到图上。",
+    "question": "把更多服务移到用户态，哪些调用可能多一次通信？",
+    "url": "https://www.usenix.org/conference/osdi25/presentation/miemietz"
+  },
+  {
+    "chapter": "第 3 章 · 中断和异常",
+    "venue": "OSDI",
+    "year": 2012,
+    "authors": "Adam Belay 等",
+    "title": "Dune: Safe User-level Access to Privileged CPU Features",
+    "topic": "进程能自己处理异常吗？",
+    "idea": "Dune 借助硬件虚拟化，让进程在受控环境中管理部分特权功能，例如页表和异常处理。",
+    "flow": [
+      "进程触发异常",
+      "受控处理入口",
+      "恢复执行"
+    ],
+    "read": "关注用户库和内核模块各自负责的工作，区分虚拟执行环境与宿主权限。",
+    "question": "应用自己处理某类异常时，宿主内核还要保护什么？",
+    "url": "https://www.usenix.org/conference/osdi12/technical-sessions/presentation/belay"
+  },
+  {
+    "chapter": "第 4 章 · 进程-part1",
+    "venue": "OSDI",
+    "year": 2023,
+    "authors": "Xingda Wei 等",
+    "title": "No Provisioned Concurrency: Fast RDMA-codesigned Remote Fork for Serverless Computing",
+    "topic": "能在另一台机器上创建副本吗？",
+    "idea": "MITOSIS 复用已经初始化的状态，配合远程直接内存访问，减少新实例启动时要搬运的数据。",
+    "flow": [
+      "已初始化实例",
+      "传递部分状态",
+      "远端实例启动"
+    ],
+    "read": "跟踪源端与目的端分别保存什么。这里研究的是远程实例创建。",
+    "question": "如果新实例马上访问大量远端数据，启动优势还剩多少？",
+    "url": "https://www.usenix.org/conference/osdi23/presentation/wei-rdma"
+  },
+  {
+    "chapter": "第 4 章 · 进程-part1",
+    "venue": "ACM Computing Surveys",
+    "year": 2025,
+    "authors": "Muhammed Golec 等",
+    "title": "Cold Start Latency in Serverless Computing: A Systematic Review, Taxonomy, and Future Directions",
+    "topic": "函数第一次执行为何慢？",
+    "idea": "这篇综述比较缓存、应用优化和学习方法。分析冷启动时，要把运行环境准备与函数执行分开计时。",
+    "flow": [
+      "请求到达",
+      "准备运行环境",
+      "执行函数"
+    ],
+    "read": "按期刊卷期记为 2025 年，第 57 卷第 3 期，第 65 篇，2024 年在线发表。",
+    "question": "保留一批空闲实例会减少哪段等待，又会增加哪项成本？",
+    "url": "https://doi.org/10.1145/3700875"
+  },
+  {
+    "chapter": "第 4 章 · 进程-part2",
+    "venue": "软件学报",
+    "year": 2025,
+    "authors": "苏浩然等",
+    "title": "SPARC架构下低时延微内核进程间通信设计",
+    "topic": "发送消息一定要反复保存寄存器吗？",
+    "idea": "研究者利用 SPARC 的寄存器窗口，由内核管理窗口分配，减少进程间通信时切换寄存器的代价。",
+    "flow": [
+      "发送线程",
+      "内核管理窗口",
+      "接收线程"
+    ],
+    "read": "第 36 卷第 5 期，2362–2380 页。分开阅读同核通信和跨核通知的实验。",
+    "question": "把两个线程移到不同的核上后，还有哪些通知成本？",
+    "url": "https://www.jos.org.cn/jos/article/abstract/7192"
+  },
+  {
+    "chapter": "第 5 章 · 线程",
+    "venue": "OSDI",
+    "year": 2020,
+    "authors": "Joshua Fried 等",
+    "title": "Caladan: Mitigating Interference at Microsecond Timescales",
+    "topic": "固定分给线程几个核够用吗？",
+    "idea": "服务负载会突变。Caladan 观察排队与资源干扰，快速调整不同应用可用的处理器核心。",
+    "flow": [
+      "请求突然增多",
+      "监测排队",
+      "调整核心分配"
+    ],
+    "read": "对比固定划分和动态分配时，关注吞吐量相同条件下的尾延迟。",
+    "question": "当瓶颈变成内存带宽时，继续增加工作线程会怎样？",
+    "url": "https://www.usenix.org/conference/osdi20/presentation/fried"
+  },
+  {
+    "chapter": "第 6 章 · CPU调度",
+    "venue": "SOSP",
+    "year": 2021,
+    "authors": "Jack Tigar Humphries 等",
+    "title": "ghOSt: Fast & Flexible User-Space Delegation of Linux Scheduling",
+    "topic": "调度策略能放到用户态吗？",
+    "idea": "ghOSt 把调度事件交给用户态代理。代理作出选择，内核检查并执行调度请求。",
+    "flow": [
+      "内核报告事件",
+      "代理选任务",
+      "内核执行"
+    ],
+    "read": "找出调度事件和决策之间的时间差，思考状态可能怎样变化。",
+    "question": "代理作出决定后，目标线程已阻塞，内核该怎么办？",
+    "url": "https://mast.stanford.edu/pubs/ghost_fast_flexible_user_space_delegation_of_linux_scheduling/"
+  },
+  {
+    "chapter": "第 6 章 · CPU调度",
+    "venue": "NSDI",
+    "year": 2026,
+    "authors": "Michael Luo 等",
+    "title": "Agentix: An Efficient Serving Engine for LLM Agents as General Programs",
+    "topic": "智能体的多次调用该怎样排队？",
+    "idea": "Agentix 让调度器识别同一程序的多次模型调用，根据程序已完成的调用调整后续请求的优先级。",
+    "flow": [
+      "程序发出请求",
+      "关联调用历史",
+      "调整执行顺序"
+    ],
+    "read": "区分单次模型请求延迟与整个智能体程序的完成时间。",
+    "question": "甲还差一次调用就能结束，先服务甲对乙的等待有何影响？",
+    "url": "https://www.usenix.org/conference/nsdi26/presentation/luo"
+  },
+  {
+    "chapter": "第 7 章 · 同步",
+    "venue": "OSDI",
+    "year": 2023,
+    "authors": "Vishal Gupta 等",
+    "title": "Ship your Critical Section, Not Your Data: Enabling Transparent Delegation with TCLocks",
+    "topic": "谁来执行临界区？",
+    "idea": "TCLocks 允许持锁线程代替等待者执行临界区，减少受保护数据在不同处理器核心间的移动。",
+    "flow": [
+      "等待者交任务",
+      "持锁者代执行",
+      "等待者继续"
+    ],
+    "read": "沿着同一份共享数据追踪缓存位置，比较移交锁和委托执行。",
+    "question": "临界区很长时，让同一个线程代办所有操作会怎样？",
+    "url": "https://www.usenix.org/conference/osdi23/presentation/gupta"
+  },
+  {
+    "chapter": "第 8 章 · 死锁",
+    "venue": "OSDI",
+    "year": 2008,
+    "authors": "Horatiu Jula 等",
+    "title": "Deadlock Immunity: Enabling Systems to Defend Against Deadlocks",
+    "topic": "同一种死锁会反复发生吗？",
+    "idea": "Dimmunix 从已发生的死锁提取调用路径特征。后续执行接近已知危险组合时，可延迟部分加锁请求。",
+    "flow": [
+      "记录等待环",
+      "匹配历史特征",
+      "延后加锁"
+    ],
+    "read": "观察论文怎样界定同一种死锁，注意一次观测能覆盖的范围。",
+    "question": "尚未见过的锁组合会被这种方法识别出来吗？",
+    "url": "https://www.usenix.org/legacy/event/osdi08/tech/full_papers/jula/jula.pdf"
+  },
+  {
+    "chapter": "第 9 章 · 物理内存管理",
+    "venue": "ISCA",
+    "year": 2013,
+    "authors": "Arkaprava Basu 等",
+    "title": "Efficient Virtual Memory for Big Memory Servers",
+    "topic": "连续内存能少查几次页表吗？",
+    "idea": "直接段为一段连续区域记录边界和地址差。范围内的地址可直接换算，其他区域仍使用分页。",
+    "flow": [
+      "检查地址范围",
+      "加上固定偏移",
+      "获得物理地址"
+    ],
+    "read": "观察实验中进程的内存布局，找出大段连续区域适用的负载。",
+    "question": "物理内存被切成许多小空洞时，直接段为何难以建立？",
+    "url": "https://research.cs.wisc.edu/multifacet/papers/isca13_direct_segment.pdf"
+  },
+  {
+    "chapter": "第 9 章 · 物理内存管理",
+    "venue": "ASPLOS",
+    "year": 2020,
+    "authors": "Reto Achermann 等",
+    "title": "Mitosis: Transparently Self-Replicating Page-Tables for Large-Memory Machines",
+    "topic": "数据在本地，查页表为何还要跨节点？",
+    "idea": "在非一致内存访问系统中，页表也有物理位置。Mitosis 复制或迁移页表，降低远程遍历开销。",
+    "flow": [
+      "快表未命中",
+      "查本地页表",
+      "访问数据页"
+    ],
+    "read": "分清数据页和页表页的位置。本篇与第 4 章同名的远程创建工作无关。",
+    "question": "页表频繁修改时，维护多个副本要多做哪些事？",
+    "url": "https://pages.cs.wisc.edu/~jayneel/papers/asplos20_mitosis.pdf"
+  },
+  {
+    "chapter": "第 10 章 · 虚拟内存管理",
+    "venue": "Communications of the ACM",
+    "year": 1968,
+    "authors": "Peter J. Denning",
+    "title": "The Working Set Model for Program Behavior",
+    "topic": "进程此刻需要多少页？",
+    "idea": "工作集用最近一个窗口里访问过的不同页面描述活跃需求。窗口滑动时，工作集也会改变。",
+    "flow": [
+      "观察最近访问",
+      "合并重复页号",
+      "估算活跃需求"
+    ],
+    "read": "第 11 卷第 5 期，323–333 页。可用按访问次数划分的窗口做课堂近似。",
+    "question": "访问序列为 1、2、1、3、4，取最后四次访问，工作集有几页？",
+    "url": "https://denninginstitute.com/pjd/PUBS/WSModel_1968.pdf"
+  },
+  {
+    "chapter": "第 10 章 · 虚拟内存管理",
+    "venue": "SOSP",
+    "year": 2025,
+    "authors": "Yueyang Pan、Yash Lala 等",
+    "title": "Scalable Far Memory: Balancing Faults and Evictions",
+    "topic": "远端调页为何会遇到本地瓶颈？",
+    "idea": "远端页面到达前，本地还要腾出页框。论文把调入与回收解耦，让不同批次的工作重叠。",
+    "flow": [
+      "准备本地页框",
+      "调入远端页面",
+      "更新映射"
+    ],
+    "read": "观察页框分配、页表更新和旧映射失效分别占用的时间。",
+    "question": "如果回收速度只有调入的一半，增加网络带宽能解决问题吗？",
+    "url": "https://www.anuragkhandelwal.com/papers/mage/"
+  },
+  {
+    "chapter": "第 10 章 · 虚拟内存管理",
+    "venue": "USENIX ATC",
+    "year": 2025,
+    "authors": "Jiahao Wang 等",
+    "title": "KVCache Cache in the Wild: Characterizing and Optimizing KVCache Cache at a Large Cloud Provider",
+    "topic": "模型缓存应该优先留给谁？",
+    "idea": "真实请求的缓存复用并不均匀。共享前缀的独立请求也能复用结果，多轮会话只是其中一种情况。",
+    "flow": [
+      "识别共享前缀",
+      "复用键值缓存",
+      "计算剩余部分"
+    ],
+    "read": "论文研究的是模型推理的键值缓存。和页面置换对照时先明确缓存对象。",
+    "question": "如果一个很长的前缀只用两次，是否值得一直保留？",
+    "url": "https://www.usenix.org/conference/atc25/presentation/wang-jiahao"
+  },
+  {
+    "chapter": "第 11 章 · 大容量存储",
+    "venue": "OSDI",
+    "year": 2023,
+    "authors": "Jaehong Min 等",
+    "title": "eZNS: An Elastic Zoned Namespace for Commodity ZNS SSDs",
+    "topic": "固态盘分区怎样适应变化的负载？",
+    "idea": "分区命名空间固态盘按区域管理顺序写入。eZNS 动态协调区域资源，并调节读写请求进入设备的节奏。",
+    "flow": [
+      "应用提交读写",
+      "协调区域资源",
+      "设备执行"
+    ],
+    "read": "观察控制路径怎样分配区域，数据路径怎样处理读请求拥塞。",
+    "question": "大量写入突然到达时，为什么还要观察读延迟？",
+    "url": "https://www.usenix.org/conference/osdi23/presentation/min"
+  },
+  {
+    "chapter": "第 11 章 · 大容量存储",
+    "venue": "OSDI",
+    "year": 2026,
+    "authors": "Zhiqiang Xie 等",
+    "title": "Strata: Hierarchical Context Caching for Long Context Language Model Serving",
+    "topic": "找到缓存，为什么还要等？",
+    "idea": "长上下文的键值缓存可能存放在较慢的层级。Strata 让调度器考虑搬运时间，使数据传输与其他计算重叠。",
+    "flow": [
+      "命中下层缓存",
+      "搬到显存",
+      "继续推理"
+    ],
+    "read": "找出缓存命中到计算真正开始之间的等待，比较不同缓存层级。",
+    "question": "如果两个请求同时需要一份尚未载入的数据，怎样避免重复搬运？",
+    "url": "https://www.usenix.org/conference/osdi26/presentation/xie-zhiqiang"
+  },
+  {
+    "chapter": "第 12 章 · IO系统",
+    "venue": "HPCA",
+    "year": 2017,
+    "authors": "Jason Cong 等",
+    "title": "Supporting Address Translation for Accelerator-Centric Architectures",
+    "topic": "加速器怎样使用程序的虚拟地址？",
+    "idea": "论文给每个加速器配置小型私有快表，并让多个加速器共享二级快表，减少重复页表遍历。",
+    "flow": [
+      "私有快表未命中",
+      "查询共享快表",
+      "必要时查页表"
+    ],
+    "read": "跟踪相邻数据块落在同一页时两次访问的转换路径。",
+    "question": "两个加速器连续访问同一页，共享快表可能省掉哪一步？",
+    "url": "https://www.sfu.ca/~zhenman/files/C10-HPCA2017-ARA-Addr-Translation.pdf"
+  },
+  {
+    "chapter": "第 12 章 · IO系统",
+    "venue": "OSDI",
+    "year": 2014,
+    "authors": "Simon Peter 等",
+    "title": "Arrakis: The Operating System is the Control Plane",
+    "topic": "每个数据包都要经过内核吗？",
+    "idea": "Arrakis 用内核配置资源与访问边界，让应用在获得授权后直接使用虚拟化设备的数据通道。",
+    "flow": [
+      "内核配置通道",
+      "应用提交数据",
+      "设备完成传输"
+    ],
+    "read": "分别画出资源分配时的控制路径和持续通信时的数据路径。",
+    "question": "应用退出后，谁负责撤销通道并回收设备资源？",
+    "url": "https://www.usenix.org/conference/osdi14/technical-sessions/presentation/peter"
+  },
+  {
+    "chapter": "第 13 章 · 文件系统",
+    "venue": "SOSP",
+    "year": 2003,
+    "authors": "Sanjay Ghemawat 等",
+    "title": "The Google File System",
+    "topic": "大文件的名字和数据都找谁？",
+    "idea": "在谷歌文件系统中，客户端向主节点查询块位置，再直接联系保存副本的服务器读取数据。",
+    "flow": [
+      "查询块位置",
+      "选择副本",
+      "读取块数据"
+    ],
+    "read": "找出主节点保存的元数据，并观察客户端如何复用查询结果。",
+    "question": "客户端已经缓存块位置时，下一次读取能跳过哪一步？",
+    "url": "https://research.google/pubs/the-google-file-system/"
+  },
+  {
+    "chapter": "第 13 章 · 文件系统",
+    "venue": "USENIX ATC",
+    "year": 2024,
+    "authors": "Zhiyue Li、Guangyan Zhang",
+    "title": "StreamCache: Revisiting Page Cache for File Scanning on Fast Storage Devices",
+    "topic": "顺序扫一遍文件，该留多少缓存？",
+    "idea": "StreamCache 按顺序访问流跟踪缓存页，协调回收和后台写回，减少对前台读写的干扰。",
+    "flow": [
+      "识别顺序流",
+      "跟踪缓存页",
+      "按流回收"
+    ],
+    "read": "比较扫描吞吐量和并行前台任务的响应时间，避免只看单一指标。",
+    "question": "第二遍扫描很快就会开始时，马上回收全部缓存合适吗？",
+    "url": "https://www.usenix.org/conference/atc24/presentation/li-zhiyue"
+  },
+  {
+    "chapter": "第 14 章 · 文件系统实现",
+    "venue": "ACM Transactions on Computer Systems",
+    "year": 1992,
+    "authors": "Mendel Rosenblum、John K. Ousterhout",
+    "title": "The Design and Implementation of a Log-Structured File System",
+    "topic": "更新后的数据为什么写到新位置？",
+    "idea": "Sprite LFS 将修改汇集成段后顺序追加。旧段逐渐混有有效和失效数据，需要清理才能重新利用。",
+    "flow": [
+      "收集修改",
+      "顺序追加",
+      "清理旧段"
+    ],
+    "read": "第 10 卷第 1 期，26–52 页。对比日志结构布局与只把日志用于恢复的设计。",
+    "question": "清理一个仍有九成数据有效的段，需要先搬走多少数据？",
+    "url": "https://doi.org/10.1145/146941.146943"
+  },
+  {
+    "chapter": "第 14 章 · 文件系统实现",
+    "venue": "OSDI",
+    "year": 2018,
+    "authors": "Jayashree Mohan 等",
+    "title": "Finding Crash-Consistency Bugs with Bounded Black-Box Crash Testing",
+    "topic": "突然断电，文件应恢复成什么样？",
+    "idea": "研究者限制操作序列的长度与范围，在不同持久化位置模拟崩溃，检查恢复出的文件系统状态。",
+    "flow": [
+      "生成短操作序列",
+      "模拟中断",
+      "检查恢复状态"
+    ],
+    "read": "先写明接口保证，再判断恢复结果是否违反保证。",
+    "question": "仅测试少数短序列，为什么不能证明所有长序列都正确？",
+    "url": "https://www.usenix.org/conference/osdi18/presentation/mohan"
+  },
+  {
+    "chapter": "第 15 章 · 典型文件系统",
+    "venue": "USENIX ATC",
+    "year": 2024,
+    "authors": "Harshad Shirwadkar 等",
+    "title": "FastCommit: Resource-Efficient, Performant and Cost-Effective File System Journaling",
+    "topic": "改一个文件名要记录整块吗？",
+    "idea": "FastCommit 对适合的简单修改记录紧凑的逻辑变化。复杂修改仍可交给 ext4 的传统日志机制。",
+    "flow": [
+      "识别修改类型",
+      "选择记录形式",
+      "持久化提交"
+    ],
+    "read": "观察每次同步要写多少字节，并查哪些操作需要回退到完整提交。",
+    "question": "如果只记录改动，恢复时怎样避免重复执行同一次修改？",
+    "url": "https://www.usenix.org/conference/atc24/presentation/shirwadkar"
+  },
+  {
+    "chapter": "第 16 章 · 安全",
+    "venue": "SOSP",
+    "year": 2009,
+    "authors": "Gerwin Klein 等",
+    "title": "seL4: Formal Verification of an OS Kernel",
+    "topic": "内核正确性可以证明到哪一步？",
+    "idea": "seL4 的工作用形式化证明连接抽象规格与内核的 C 实现。证明成立的前提包含对底层环境的假设。",
+    "flow": [
+      "抽象规格",
+      "验证精化关系",
+      "内核实现"
+    ],
+    "read": "阅读结论时列出证明涉及的代码范围和对编译器、硬件等环境的假设。",
+    "question": "如果设备驱动位于证明范围之外，能否由此推断它也正确？",
+    "url": "https://sel4.systems/Research/pdfs/sel4-formal-verification-os-kernel.pdf"
+  },
+  {
+    "chapter": "第 16 章 · 虚拟化",
+    "venue": "EuroSys",
+    "year": 2025,
+    "authors": "Yunzhuo Liu 等",
+    "title": "FastIOV: Fast Startup of Passthrough Network I/O Virtualization for Secure Containers",
+    "topic": "网卡直通为何拖慢沙箱启动？",
+    "idea": "FastIOV 分析安全容器并发启动，定位设备集合管理、直接内存访问映射与虚拟功能驱动初始化的成本。",
+    "flow": [
+      "分配虚拟功能",
+      "建立内存映射",
+      "初始化驱动"
+    ],
+    "read": "分开比较启动延迟和稳定运行后的吞吐量，图中列出启动涉及的主要工作。",
+    "question": "若只测网络吞吐量，会忽略哪部分用户等待？",
+    "url": "https://doi.org/10.1145/3689031.3696066"
+  }
+]

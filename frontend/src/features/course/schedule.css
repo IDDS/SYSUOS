@@ -1,0 +1,15 @@
+.caption{justify-content:space-between;margin-bottom:6px}
+.caption b{font-size:19px}
+.caption span,.ticks,#timeline{font:15px/1.6 ui-monospace,Menlo,monospace}
+section p,nav button{font-size:14px}
+#timeline,.ticks{display:grid;grid-template-columns:2fr 2fr 1fr 2fr 1fr 1fr;gap:3px}
+#timeline{margin-top:20px}
+#timeline button{border-radius:4px;font-weight:bold;padding:15px 0;transition:transform .16s}
+.p1{background:#244ccc;color:white}
+.p2{background:#136c64;color:white}
+.p3{background:#f4bd56;color:#352b17}
+#timeline button:hover{transform:translateY(-4px)}
+.ticks{position:relative;font-size:13px;padding-top:5px;color:var(--sub)}
+.ticks span:last-child{position:absolute;right:0;top:5px}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav button{color:var(--blue);padding:7px 10px}

@@ -1,0 +1,245 @@
+[
+  {
+    "doi": "https://doi.org/10.1145/3767295.3769374",
+    "title": "Demystifying Serverless Costs on Public Platforms: Bridging Billing, Architecture, and OS Scheduling",
+    "authors": "Changyuan Lin, Yuanzhi Ma, Mohammad Shahrad",
+    "version": "2506.01283v2",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "c0a7ee932e42eeca4eea283d5126f50d0e29880164c43eb682f65a93fc58e7da",
+    "pages": 18
+  },
+  {
+    "doi": "https://doi.org/10.1145/3767295.3769373",
+    "title": "CSnake: Detecting Self-Sustaining Cascading Failure via Causal Stitching of Fault Propagations",
+    "authors": "Shangshu Qian, Lin Tan, Yongle Zhang",
+    "version": "2509.26529v2",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sha256": "3d3e4c21fb18ade46ee257da5acfd1251a2d2d1eb92d01eaf0725a1d028cb189",
+    "pages": 19
+  },
+  {
+    "doi": "https://doi.org/10.1145/3767295.3769319",
+    "title": "Taming Latency-Memory Trade-Off in MoE-Based LLM Serving via Fine-Grained Expert Offloading",
+    "authors": "Hanfei Yu, Xingqi Cui, Hong Zhang, Hao Wang, Hao Wang",
+    "version": "2502.05370v2",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "a729a0f0fbe1af4489a9d3d27fb57fd391821d0f9470c812cfc74d8959be8325",
+    "pages": 16
+  },
+  {
+    "doi": "https://doi.org/10.1145/3767295.3769320",
+    "title": "REPS: Recycled Entropy Packet Spraying for Adaptive Load Balancing and Failure Mitigation",
+    "authors": "Tommaso Bonato, Abdul Kabbani, Ahmad Ghalayini, Michael Papamichael, Mohammad Dohadwala, Lukas Gianinazzi, Mikhail Khalilov, Elias Achermann, Daniele De Sensi, Torsten Hoefler",
+    "version": "2407.21625v6",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "cdba6d6f13537d27c63323c504e9317aa0bc1b409cc6942eee235e6c2067fc06",
+    "pages": 22
+  },
+  {
+    "doi": "https://doi.org/10.1145/3767295.3769353",
+    "title": "SkyWalker: A Locality-Aware Cross-Region Load Balancer for LLM Inference",
+    "authors": "Tian Xia, Ziming Mao, Jamison Kerney, Ethan J. Jackson, Zhifei Li, Jiarong Xing, Scott Shenker, Ion Stoica",
+    "version": "2505.24095v2",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "9fd7b3046f0f0a41e19871fd3a98e8c794fd705e965f5e0f4620a21b8dd04bb6",
+    "pages": 16
+  },
+  {
+    "doi": "https://doi.org/10.1145/3767295.3769334",
+    "title": "TZ-LLM: Protecting On-Device Large Language Models with Arm TrustZone",
+    "authors": "Xunjie Wang, Jiacheng Shi, Zihan Zhao, Yang Yu, Zhichao Hua, Jinyu Gu",
+    "version": "2511.13717v1",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "9ad72105818bce9fb189b32cb438386358b5aaf9ec0f26ee79aa2cce749b1907",
+    "pages": 18
+  },
+  {
+    "doi": "https://doi.org/10.1145/3767295.3769357",
+    "title": "Squeezy: Rapid VM Memory Reclamation for Serverless Functions",
+    "authors": "Orestis Lagkas Nikolos, Chloe Alverti, Stratos Psomadakis, Georgios Goumas, Nectarios Koziris",
+    "version": "2411.12893v2",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "c56c1bb44d0887ddd62a55f20d3445a47e5cf9ab90b33461155bb981eba13df2",
+    "pages": 16
+  },
+  {
+    "doi": "https://doi.org/10.1145/3767295.3803589",
+    "title": "Wayfinder: Automated Operating System Specialization",
+    "authors": "Alexander Jung, Cezar Crăciunoiu, Nikolaos Karaolidis, Hugo Lefeuvre, Daniel Oñoro Rubio, Felipe Huici, Charalampos Rotsos, Pierre Olivier",
+    "version": "2603.23425v1",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "7841bc7dfd78aa184809482871506cdd3c04bf89b3a9e8a21799775eb471eeab",
+    "pages": 18
+  },
+  {
+    "doi": "https://doi.org/10.1145/3767295.3769349",
+    "title": "SwitchFS: Asynchronous Metadata Updates for Distributed Filesystems with In-Network Coordination",
+    "authors": "Jingwei Xu, Mingkai Dong, Qiulin Tian, Ziyi Tian, Tong Xin, Haibo Chen",
+    "version": "2410.08618v3",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "582c465cc78fe3d384ddd8fb312a6f79328e62026357b4e2577bdfbe0b766f56",
+    "pages": 20
+  },
+  {
+    "doi": "https://doi.org/10.1145/3689031.3696069",
+    "title": "Multi-Grained Specifications for Distributed System Model Checking and Verification",
+    "authors": "Lingzhi Ouyang, Xudong Sun, Ruize Tang, Yu Huang, Madhav Jivrajani, Xiaoxing Ma, Tianyin Xu",
+    "version": "2409.14301v3",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "aa565a817fc56039726f0f8f75ec12cb9c3c72125eac4e643908697c86d1609a",
+    "pages": 19
+  },
+  {
+    "doi": "https://doi.org/10.1145/3689031.3717470",
+    "title": "Empowering WebAssembly with Thin Kernel Interfaces",
+    "authors": "Arjun Ramesh, Tianshu Huang, Ben L. Titzer, Anthony Rowe",
+    "version": "2312.03858v4",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "260268ccb1668c8f339da4432106cec18a82818291b7a944a3335346abd36e53",
+    "pages": 19
+  },
+  {
+    "doi": "https://doi.org/10.1145/3689031.3717459",
+    "title": "SkyServe: Serving AI Models across Regions and Clouds with Spot Instances",
+    "authors": "Ziming Mao, Tian Xia, Zhanghao Wu, Wei-Lin Chiang, Tyler Griggs, Romil Bhardwaj, Zongheng Yang, Scott Shenker, Ion Stoica",
+    "version": "2411.01438v2",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "df55a60ae14c4401a911716d8bcb01e59c179ec15d9c83ff082fcb52f064e97a",
+    "pages": 17
+  },
+  {
+    "doi": "https://doi.org/10.1145/3731569.3764855",
+    "title": "METIS: Fast Quality-Aware RAG Systems with Configuration Adaptation",
+    "authors": "Siddhant Ray, Rui Pan, Zhuohan Gu, Kuntai Du, Shaoting Feng, Ganesh Ananthanarayanan, Ravi Netravali, Junchen Jiang",
+    "version": "2412.10543v3",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "5bc57b74dcd1f8d2254358d91f51434935486d93a00fe8b29e8798fab672d0e6",
+    "pages": 17
+  },
+  {
+    "doi": "https://doi.org/10.1145/3731569.3764813",
+    "title": "PhoenixOS: Concurrent OS-level GPU Checkpoint and Restore with Validated Speculation",
+    "authors": "Xingda Wei, Zhuobin Huang, Tianle Sun, Yingyi Hao, Rong Chen, Mingcong Han, Jinyu Gu, Haibo Chen",
+    "version": "2405.12079v4",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "af4ef2026bb8e733e4155d67af60c2780cac1aba9bebdf7734e136295b0af2cc",
+    "pages": 18
+  },
+  {
+    "doi": "https://doi.org/10.1145/3731569.3764829",
+    "title": "IC-Cache: Efficient Large Language Model Serving via In-context Caching",
+    "authors": "Yifan Yu, Yu Gan, Nikhil Sarda, Lillian Tsai, Jiaming Shen, Yanqi Zhou, Arvind Krishnamurthy, Fan Lai, Henry M. Levy, David Culler",
+    "version": "2501.12689v3",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "5fcd8c9d7345afa050de298abcc95b74d4d02c09bcba3601fbd307ac7bc321da",
+    "pages": 24
+  },
+  {
+    "doi": "https://doi.org/10.1145/3731569.3764833",
+    "title": "ORQ: Complex Analytics on Private Data with Strong Security Guarantees",
+    "authors": "Eli Baum, Sam Buxbaum, Nitin Mathai, Muhammad Faisal, Vasiliki Kalavri, Mayank Varia, John Liagouris",
+    "version": "2509.10793v2",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "11d73550360b013630ced3c7d1961c942a326991d4ac09ca2bcb066416d7bc12",
+    "pages": 67
+  },
+  {
+    "doi": "https://doi.org/10.1145/3731569.3764811",
+    "title": "Proto: A Guided Journey through Modern OS Construction",
+    "authors": "Wonkyo Choe, Rongxiang Wang, Afsara Benazir, Felix Xiaozhu Lin",
+    "version": "2504.17984v2",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "38b056b0a6d0cb450f3dbd199d8d60393d73071c10b8d883b1a544d778755662",
+    "pages": 17
+  },
+  {
+    "doi": "https://doi.org/10.1145/3600006.3613165",
+    "title": "Efficient Memory Management for Large Language Model Serving with PagedAttention",
+    "authors": "Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody Hao Yu, Joseph E. Gonzalez, Hao Zhang, Ion Stoica",
+    "version": "2309.06180v1",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "55b3b324d779a67c59dac2519445e3b07c14e6ff5c656fadb47a3d7b5997469e",
+    "pages": 16
+  },
+  {
+    "doi": "https://doi.org/10.1145/3694715.3695975",
+    "title": "Tenplex: Dynamic Parallelism for Deep Learning using Parallelizable Tensor Collections",
+    "authors": "Marcel Wagenländer, Guo Li, Bo Zhao, Luo Mai, Peter Pietzuch",
+    "version": "2312.05181v3",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "ce8fba98455568dfcbba76cc1ffaa51be577f04700d5d3f6e7817a65ba16a1a0",
+    "pages": 16
+  },
+  {
+    "doi": "https://doi.org/10.1145/3600006.3613172",
+    "title": "Grove: a Separation-Logic Library for Verifying Distributed Systems (Extended Version)",
+    "authors": "Upamanyu Sharma, Ralf Jung, Joseph Tassarotti, M. Frans Kaashoek, Nickolai Zeldovich",
+    "version": "2309.03046v2",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "a4b3f2398c5bf358727c35021b135bbdb7f135104ec54c45a99b44fd52c48850",
+    "pages": 23
+  },
+  {
+    "doi": "https://doi.org/10.1145/3600006.3613144",
+    "title": "Ditto: An Elastic and Adaptive Memory-Disaggregated Caching System",
+    "authors": "Jiacheng Shen, Pengfei Zuo, Xuchuan Luo, Yuxin Su, Jiazhen Gu, Hao Feng, Yangfan Zhou, Michael R. Lyu",
+    "version": "2309.10239v1",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sha256": "6853964d21dcb6101904024f07d2c1b69c6cf16c8ae75e4b92509f9e1271b16a",
+    "pages": 17
+  },
+  {
+    "doi": "https://doi.org/10.1145/3731569.3764803",
+    "title": "Unlocking True Elasticity for the Cloud-Native Era with Dandelion",
+    "authors": "Tom Kuchler, Pinghe Li, Yazhuo Zhang, Lazar Cvetković, Boris Goranov, Tobias Stocker, Leon Thomm, Simone Kalbermatter, Tim Notter, Andrea Lattuada, Ana Klimovic",
+    "version": "2505.01603v2",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sha256": "748fce79e460fe2984bea95adfab32fbdfd85dd19f7efad82f1f7608fd38158c",
+    "pages": 18
+  },
+  {
+    "doi": "https://doi.org/10.1145/3694715.3695963",
+    "title": "Apparate: Rethinking Early Exits to Tame Latency-Throughput Tensions in ML Serving",
+    "authors": "Yinwei Dai, Rui Pan, Anand Iyer, Kai Li, Ravi Netravali",
+    "version": "2312.05385v2",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sha256": "5b401ccfc0f162df17f67403ae7eb6ddf5c990058dfbf1379cddfa09446e83c4",
+    "pages": 17
+  },
+  {
+    "doi": "https://doi.org/10.1145/3731569.3764854",
+    "title": "Tiga: Accelerating Geo-Distributed Transactions with Synchronized Clocks [Technical Report]",
+    "authors": "Jinkun Geng, Shuai Mu, Anirudh Sivaraman, Balaji Prabhakar",
+    "version": "2509.05759v1",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "e881c47e03c7c83ab414f99a2e2d5a04cd07bccc2ef94b4ed9aae5843f2f52f9",
+    "pages": 29
+  },
+  {
+    "doi": "https://doi.org/10.1145/3694715.3695965",
+    "title": "Cookie Monster: Efficient On-device Budgeting for Differentially-Private Ad-Measurement Systems",
+    "authors": "Pierre Tholoniat, Kelly Kostopoulou, Peter McNeely, Prabhpreet Singh Sodhi, Anirudh Varanasi, Benjamin Case, Asaf Cidon, Roxana Geambasu, Mathias Lécuyer",
+    "version": "2405.16719v5",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "b33ba7483b08d4698d8dfdf19354637d6efe6a25126037900d7e78e16a8f8478",
+    "pages": 27
+  },
+  {
+    "doi": "https://doi.org/10.1145/3731569.3764809",
+    "title": "μFork: Supporting POSIX fork Within a Single-Address-Space OS",
+    "authors": "John Alistair Kressel, Hugo Lefeuvre, Pierre Olivier",
+    "version": "2509.09439v2",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "6e3309b98c17b8bc660e1c7769940f7e5243c9ed998653005816003c9bf5d80e",
+    "pages": 18
+  },
+  {
+    "doi": "https://doi.org/10.1145/3731569.3764840",
+    "title": "Tempo: Compiled Dynamic Deep Learning with Symbolic Dependence Graphs",
+    "authors": "Pedro F. Silvestre, Peter Pietzuch",
+    "version": "2501.05408v3",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "98c4c8c3155a0056505c8093377a223869759844dd5a80801c15e1c02cd518f7",
+    "pages": 17
+  }
+]

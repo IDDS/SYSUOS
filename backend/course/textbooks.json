@@ -1,0 +1,111 @@
+{
+  "osc": {
+    "chapter": "operating_system_concepts_9th",
+    "title": "操作系统概念 · 第 9 版",
+    "authors": "Abraham Silberschatz、Peter B. Galvin、Greg Gagne",
+    "overview": "Operating System Concepts。从进程与线程入手，串起 CPU 调度、同步、死锁、内存管理和文件系统。",
+    "coverage": "英文 · 第 9 版 PDF 文本",
+    "url": "https://www.os-book.com/OS9/",
+    "rights": "课程提供的教材",
+    "aliases": [
+      "操作系统概念",
+      "Operating System Concepts",
+      "恐龙书"
+    ]
+  },
+  "ostep": {
+    "title": "OSTEP · 操作系统导论",
+    "authors": "Remzi H. Arpaci-Dusseau、Andrea C. Arpaci-Dusseau",
+    "overview": "Operating Systems: Three Easy Pieces。按虚拟化、并发与持久化三条线理解操作系统，适合对照调度、地址转换和文件系统的例子。",
+    "coverage": "英文 · 47 份分章 PDF",
+    "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+    "rights": "威斯康星大学麦迪逊分校公开分章教材",
+    "aliases": [
+      "OSTEP",
+      "操作系统导论",
+      "Three Easy Pieces"
+    ]
+  },
+  "xv6": {
+    "title": "MIT xv6 · RISC-V 第 5 版",
+    "authors": "Russ Cox、Frans Kaashoek、Robert Morris",
+    "overview": "xv6: a simple, Unix-like teaching operating system。对照 RISC-V 内核代码追踪页表、陷阱、锁、调度和文件系统。",
+    "coverage": "英文 · 2025 年第 5 版 PDF 文本",
+    "url": "https://pdos.csail.mit.edu/6.1810/2025/xv6.html",
+    "rights": "MIT 6.1810 课程教材",
+    "aliases": [
+      "xv6"
+    ]
+  },
+  "rcore": {
+    "title": "rCore · Rust 操作系统教程 v3",
+    "authors": "rCore-Tutorial-Book-v3 编写团队",
+    "overview": "用 Rust 构建 RISC-V 内核，沿批处理、多道程序、地址空间、进程、文件系统、同步和设备驱动逐步深入。",
+    "coverage": "中文 · v3 第 0 至 9 章选录",
+    "url": "https://rcore-os.cn/rCore-Tutorial-Book-v3/",
+    "rights": "rCore 教程项目",
+    "aliases": [
+      "rCore",
+      "Rust 操作系统教程"
+    ]
+  },
+  "ucore": {
+    "title": "uCore OS 实验指导书",
+    "authors": "陈渝、向勇等",
+    "overview": "结合清华大学 uCore 教学内核理解启动、物理内存、缺页异常、内核线程、进程调度、信号量、管程和 SFS 文件系统。",
+    "coverage": "中文 · 2020 版实验 1 至 8 的原理选段",
+    "url": "https://github.com/chyyuu/ucore_os_docs",
+    "rights": "CC BY-SA · 文本节选与排版整理",
+    "aliases": [
+      "uCore"
+    ]
+  },
+  "tiny": {
+    "title": "1000 行代码的操作系统",
+    "authors": "Seiya Nuta 著，YianAndCode 译",
+    "overview": "Writing an Operating System in 1,000 Lines。用 C 实现 RISC-V 小内核，跟踪上下文切换、页表、用户态、系统调用、VirtIO 和文件读写。",
+    "coverage": "中文 · 第 1 至 16 节讲解选段",
+    "url": "https://1000os.seiya.me/zh/",
+    "rights": "CC BY 4.0 · 讲解节选与排版整理",
+    "aliases": [
+      "1000行代码",
+      "千行代码",
+      "1,000 Lines"
+    ]
+  },
+  "think": {
+    "title": "Think OS",
+    "authors": "Allen B. Downey",
+    "overview": "A Brief Introduction to Operating Systems。通过 C 程序说明编译、进程、虚拟内存、文件、缓存、线程、条件变量和信号量。",
+    "coverage": "英文 · 0.7.4 版第 1 至 11 章选段",
+    "url": "https://greenteapress.com/wp/think-os/",
+    "rights": "© 2015 Allen B. Downey · CC BY-NC-SA 4.0 · PDF 节选整理",
+    "aliases": [
+      "Think OS"
+    ]
+  },
+  "sem": {
+    "title": "The Little Book of Semaphores",
+    "authors": "Allen B. Downey",
+    "overview": "《信号量小书》从共享变量和执行顺序引入同步原语，介绍信号量及其在 Python 和 C 中的使用。",
+    "coverage": "英文 · 2.2.2 版第 1、2、3、8、9 章选段",
+    "url": "https://greenteapress.com/wp/semaphores/",
+    "rights": "© 2016 Allen B. Downey · CC BY-NC-SA 4.0 · PDF 节选整理",
+    "aliases": [
+      "信号量小书",
+      "Little Book of Semaphores"
+    ]
+  },
+  "linux": {
+    "title": "Linux Insides",
+    "authors": "0xAX 著，klaudiagrz 参与文字修订",
+    "overview": "从内核引导和初始化开始，深入 Linux 的数据结构、中断、内存管理、同步原语、系统调用与定时器。",
+    "coverage": "英文 · 8 个主题的讲解选段",
+    "url": "https://github.com/0xAX/linux-insides",
+    "rights": "CC BY-NC-SA 4.0 · 讲解节选与排版整理",
+    "aliases": [
+      "Linux Insides",
+      "Linux 内核揭秘"
+    ]
+  }
+}

@@ -1,0 +1,146 @@
+[
+  {
+    "key": "01a",
+    "name": "CXL 内存的延迟与带宽",
+    "prompt": "距离处理器更远的内存，读起来也一样快吗？",
+    "concept": "在支持 CXL 内存扩展的平台上，Linux 会考虑不同内存路径的延迟和带宽。访问哪一片内存，也可能影响程序速度。",
+    "caseText": "连续扫描大数组要留意带宽。沿指针逐个查找、下一步依赖上一次结果时，单次访问延迟往往更关键。",
+    "url": "https://docs.kernel.org/driver-api/cxl/index.html"
+  },
+  {
+    "key": "02a",
+    "name": "Linux cgroup v2",
+    "prompt": "容器里还有就绪进程，为什么拿不到更多资源？",
+    "concept": "Linux 可以把进程按层次分组。启用相应的控制器后，系统按组分配或限制资源。",
+    "caseText": "将两组任务放入同一个父组。即使子组放宽限制，它仍受父组资源约束。",
+    "url": "https://docs.kernel.org/admin-guide/cgroup-v2.html"
+  },
+  {
+    "key": "03a",
+    "name": "Linux 线程化中断",
+    "prompt": "中断到来，哪些工作可以稍后处理？",
+    "concept": "使用 request_threaded_irq 时，主处理函数可以先确认中断来源，再请求唤醒处理中断的线程。",
+    "caseText": "对传统共享中断线，先判断是不是自己的设备发来的请求。需要睡眠的处理应放到允许睡眠的上下文。",
+    "url": "https://docs.kernel.org/core-api/genericirq.html"
+  },
+  {
+    "key": "04a",
+    "name": "Linux 5.3 起的 pidfd_open",
+    "prompt": "进程号能反复使用，怎样持续跟踪同一进程？",
+    "concept": "pidfd_open 可以为已有进程取得文件描述符。成功取得后，这个描述符引用特定的进程。",
+    "caseText": "进程退出后，数字编号可能被复用。已经取得的进程描述符不会因此改指向新进程。",
+    "url": "https://man7.org/linux/man-pages/man2/pidfd_open.2.html"
+  },
+  {
+    "key": "04b",
+    "name": "Linux 管道的非阻塞读取",
+    "prompt": "管道为空，读取一定会睡眠吗？",
+    "concept": "在普通管道上启用 O_NONBLOCK。读入长度大于零、管道为空、仍有写端时，读取失败并报告 EAGAIN。",
+    "caseText": "如果所有写端都已关闭且管道已空，读取返回 0。区分暂时没有数据和数据流已经结束。",
+    "url": "https://man7.org/linux/man-pages/man7/pipe.7.html"
+  },
+  {
+    "key": "05a",
+    "name": "CPython 3.13 起的自由线程构建",
+    "prompt": "两个 Python 线程能同时在两个核上执行吗？",
+    "concept": "在支持自由线程的 CPython 构建中，关闭全局解释器锁后，多个线程可以在不同核心并行执行 Python 代码。",
+    "caseText": "要核对实际构建和运行状态。某些扩展可能重新启用全局解释器锁，共享的复合操作仍需同步。",
+    "url": "https://docs.python.org/3/howto/free-threading-python.html"
+  },
+  {
+    "key": "06a",
+    "name": "Linux sched_ext",
+    "prompt": "调度策略可以在运行时替换吗？",
+    "concept": "在支持并启用 sched_ext 的 Linux 内核中，可以用 BPF 程序定义调度行为，并在运行时启用或停用。",
+    "caseText": "比较两种策略时，固定到达顺序和工作量。除了平均等待时间，也观察等待最久的任务。",
+    "url": "https://docs.kernel.org/scheduler/sched-ext.html"
+  },
+  {
+    "key": "07a",
+    "name": "Linux RT-mutex",
+    "prompt": "低优先级线程持锁，高优先级线程怎么办？",
+    "concept": "采用优先级继承的互斥锁时，高优先级任务等待锁，低优先级持有者可临时继承更高的优先级。",
+    "caseText": "持锁者有机会更快运行并释放锁，减轻优先级反转。若两者形成循环等待，还得处理锁顺序。",
+    "url": "https://docs.kernel.org/locking/rt-mutex.html"
+  },
+  {
+    "key": "08a",
+    "name": "Linux lockdep",
+    "prompt": "两个线程还没卡死，为什么内核先警告？",
+    "concept": "启用 lockdep 后，内核会记录锁类别间的依赖。两条执行路径即使分开运行，也可能暴露相反的加锁顺序。",
+    "caseText": "先观察持有甲再取乙，后观察持有乙再取甲。对这两把普通互斥锁，依赖环提示潜在死锁风险。",
+    "url": "https://docs.kernel.org/locking/lockdep-design.html"
+  },
+  {
+    "key": "09a",
+    "name": "Linux 多尺寸透明大页",
+    "prompt": "普通页和传统大页之间，还能有别的选择吗？",
+    "concept": "支持多尺寸透明大页的 Linux 系统可以按配置选择中间大小的内存块，用多个基础页一起处理一次分配。",
+    "caseText": "一次缺页可能覆盖更大范围，但也要找到合适的连续物理空间。实际可用尺寸取决于架构和内核配置。",
+    "url": "https://docs.kernel.org/admin-guide/mm/transhuge.html"
+  },
+  {
+    "key": "fault",
+    "name": "Linux 多代 LRU",
+    "prompt": "内核要给每一次内存访问排队吗？",
+    "concept": "启用多代 LRU 时，Linux 将访问新近程度相近的页面分组，通过老化和回收过程识别较冷的页面。",
+    "caseText": "课堂上精确维护每页的先后次序，便于手算。要预测内核实际回收哪一页，还需考虑访问记录和回收成本。",
+    "url": "https://docs.kernel.org/mm/multigen_lru.html"
+  },
+  {
+    "key": "11a",
+    "name": "Linux dm-zoned",
+    "prompt": "只能顺序写入的区域如何接收随机更新？",
+    "concept": "在分区块设备上，某些区域有顺序写约束。dm-zoned 可以借助缓冲和映射，对上层提供普通块设备接口。",
+    "caseText": "把逻辑上的一次覆盖写与设备实际写入分开看。缓冲区中的数据后续还可能迁移，产生额外工作。",
+    "url": "https://docs.kernel.org/admin-guide/device-mapper/dm-zoned.html"
+  },
+  {
+    "key": "12a",
+    "name": "Linux DMA 与 IOMMU",
+    "prompt": "设备拿到的地址和 CPU 用的一样吗？",
+    "concept": "驱动通过 DMA 映射接口取得设备可用的地址。有 IOMMU 时，设备地址可以再转换为系统物理地址。",
+    "caseText": "CPU 虚拟地址、设备地址和物理地址属于不同视角。即使某台机器上数值相同，驱动也应使用映射接口。",
+    "url": "https://docs.kernel.org/core-api/dma-api-howto.html"
+  },
+  {
+    "key": "13a",
+    "name": "Linux openat2",
+    "prompt": "相对路径能保证查找留在指定目录里吗？",
+    "concept": "Linux 的 openat2 支持 RESOLVE_BENEATH。设置后，若路径解析要逃出给定目录树，请求会失败。",
+    "caseText": "相对路径决定从哪里起步。限制整个查找过程还要考虑上级目录和符号链接，并检查调用结果。",
+    "url": "https://man7.org/linux/man-pages/man2/openat2.2.html"
+  },
+  {
+    "key": "14a",
+    "name": "Linux 6.13 起的 ext4 单块原子写",
+    "prompt": "断电后，一个块可能一半新、一半旧吗？",
+    "concept": "ext4 的单文件系统块原子写需要底层设备支持。普通文件还需使用区段映射和直接 I/O，且请求符合原子写要求。",
+    "caseText": "成功满足约束的原子写可避免块内新旧数据混杂。它不能单独保证多个文件作为同一事务更新。",
+    "url": "https://docs.kernel.org/filesystems/ext4/atomic_writes.html"
+  },
+  {
+    "key": "15a",
+    "name": "ext4 区段树",
+    "prompt": "连续数据能省下多少地址记录？",
+    "concept": "使用区段映射的 ext4 文件可用逻辑起点、物理起点和长度描述一段连续映射，并用树组织区段。",
+    "caseText": "若逻辑块 0 至 99 连续映射到物理块 100 至 199，一条区段就能描述。新增的不连续部分需要更多记录。",
+    "url": "https://docs.kernel.org/filesystems/ext4/ifork.html"
+  },
+  {
+    "key": "16a",
+    "name": "Linux Landlock",
+    "prompt": "程序能主动缩小自己的文件访问范围吗？",
+    "concept": "在支持 Landlock 的 Linux 上，程序可以用规则集进一步限制自身及后续子进程对资源的访问。",
+    "caseText": "已有权限决定上限。增加一层限制不能授予原先没有的访问权，程序还应确认系统支持所需规则。",
+    "url": "https://docs.kernel.org/userspace-api/landlock.html"
+  },
+  {
+    "key": "16b",
+    "name": "x86 KVM 地址翻译",
+    "prompt": "虚拟机里看到的物理地址，到哪一步才算数？",
+    "concept": "客户机启用分页时，可按客户虚拟地址、客户物理地址、宿主物理地址三个层次理解访存。",
+    "caseText": "支持二阶段翻译时，两台虚拟机的同一客户物理页号可对应不同宿主页。若有意共享内存，映射也可以重合。",
+    "url": "https://docs.kernel.org/virt/kvm/x86/mmu.html"
+  }
+]
