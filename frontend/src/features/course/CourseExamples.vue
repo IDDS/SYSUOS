@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { shallowRef, computed } from 'vue'
 import ScheduleExample from './ScheduleExample.vue'
+import { lessons, units } from './lessons'
 import ConceptDemo from './ConceptDemo.vue'
 const emit = defineEmits<{ choose:[question:string, chapter:string], source:[topic:string], video:[id:string], catalog:[] }>()
 const implementations=[
@@ -24,7 +25,7 @@ const active=computed(()=>examples[index.value])
       <span><small>第 10 章 · 动画微课</small><b>读一个字节，为什么要搬一整页？</b></span>
       <time>03:32</time>
     </button>
-    <button class="video-all" @click="emit('catalog')">全部微课 ›<small>16 章 · 32 部</small></button>
+    <button class="video-all" @click="emit('catalog')">全部微课 ›<small>{{units.length}} 章 · {{lessons.length}} 部</small></button>
     </div>
     <div class="heading"><strong>课件小实验</strong>
       <div class="tabs">

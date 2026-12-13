@@ -35,7 +35,10 @@ def frame(key,item,k,p,progress,poster=False):
     headline=item["title"]
     assert b.label(headline,60,WHITE,KAI).width<1500
     text(800,173,headline,60)
-    if key in traces.SCENES:
+    if "icons" in item:
+        from journeys import draw
+        draw(item, k, p, poster)
+    elif key in traces.SCENES:
         traces.draw(key,k,p,poster)
     else:
         walkthroughs.draw(key,k,p,poster)
@@ -55,7 +58,7 @@ def render(key,item):
     start=0;captions=["WEBVTT\n"];chapters=[]
     with wave.open(key+".wav","wb") as audio:
         audio.setparams((1,2,RATE,0,"NONE","uncompressed"))
-        for k,((_,state,said),pcm,n) in enumerate(zip(item["steps"],raw,lengths)):
+        for k,((_,state,said,*_),pcm,n) in enumerate(zip(item["steps"],raw,lengths)):
             if k%2==0:chapters.append(dict(time=round(start/FPS,3),title=item["sections"][k//2]))
             captions.append(f"{clock(start)} --> {clock(start+n)}\n{said}\n")
             start+=n

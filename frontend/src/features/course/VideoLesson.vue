@@ -56,7 +56,16 @@ const questions=lesson.id==='fault' ? [
 ] : [lesson.title, '请结合「'+lesson.title+'」解释“'+lesson.chapters[1].title+'”这一步。',lesson.setup+lesson.question]
 const trace=traceQuestions[lesson.id]
 const prediction=lesson.id==='10b'?'把 LRU 换成先进先出（FIFO），同样的序列会缺页几次？':lesson.question
-const followup=computed(()=>trace?.steps[step.value] || questions[active.value])
+const followup=computed(()=>{
+  if(lesson.id.endsWith('c')){
+    const title=lesson.chapters[active.value].title
+    if(step.value===cues.value.length-1)return prediction
+    return step.value%2===0
+      ? '在“'+title+'”这一步，哪个状态发生了变化？请结合画面解释原因。'
+      : '如果跳过“'+title+'”这一步，后面的结果会怎样变化？'
+  }
+  return trace?.steps[step.value] || questions[active.value]
+})
 const active=computed(()=>lesson.chapters.reduce((index,part,i)=>part.time<=elapsed.value?i:index,0))
 function update(){
   if(!video.value)return
@@ -88,7 +97,7 @@ function jump(seconds:number,resume=false){
 function ask(){
   video.value?.pause()
   if(practice.value)emit('ask',lesson.setup+prediction)
-  else if(trace)emit('ask',[lesson.setup,cue.value,followup.value].filter(Boolean).join('\n'))
+  else if(trace || lesson.id.endsWith('c'))emit('ask',[lesson.setup,cue.value,followup.value].filter(Boolean).join('\n'))
   else emit('ask',followup.value)
 }
 async function fullscreen(){

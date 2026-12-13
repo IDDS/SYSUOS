@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import {computed,ref,onMounted,useTemplateRef} from 'vue'
+import {computed,shallowRef,onMounted,useTemplateRef} from 'vue'
 import {units,clock} from './lessons'
 const props=defineProps<{start:number}>()
 const emit=defineEmits<{close:[],video:[id:string]}>()
-const selected=ref(props.start)
+const selected=shallowRef(props.start)
 const unit=computed(()=>units.find(row=>row.number===selected.value)!)
 const chapters=useTemplateRef<HTMLElement>('chapters')
 onMounted(()=>chapters.value?.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'}))
@@ -25,10 +25,10 @@ onMounted(()=>chapters.value?.querySelector('[aria-current]')?.scrollIntoView({b
     </select>
     <section :key="unit.number" class="unit">
       <h3>第 {{unit.number}} 章 · {{unit.name}}</h3>
-      <div class="pair">
-        <button v-for="v in unit.videos" :key="v.id" class="play-lesson" @click="emit('video',v.id)">
+      <div class="videos">
+        <button v-for="v in unit.videos" :key="v.id" class="play-lesson" :data-lesson="v.id" @click="emit('video',v.id)">
           <span class="poster"><img :src="'./lessons/'+v.id+'.webp'" alt=""/><time>▶　{{clock(Math.round(v.duration))}}</time></span>
-          <strong>{{v.title}}</strong>
+          <strong><em v-if="v.id.endsWith('c')">十步推演</em>{{v.title}}</strong>
           <small>{{v.chapters.map(c=>c.title).join(' · ')}}</small>
         </button>
       </div>
@@ -59,12 +59,13 @@ nav button{display:flex;align-items:center;gap:12px;color:#38566d;padding:11px 1
 nav span{font:14px ui-monospace,monospace}
 nav [aria-current]{color:#075849;background:#d5f2e8;font-weight:700}
 .unit{padding:24px 30px}
-.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:20px 0}
+.videos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:20px 0}
 .play-lesson{text-align:left;padding:0;color:inherit;display:flex;flex-direction:column;gap:8px}
 .play-lesson:hover{background:transparent;color:#095da5}
 .poster{display:block;position:relative;width:100%;overflow:hidden;border-radius:12px;background:#102c3c}
 img{display:block;width:100%;aspect-ratio:16/9}
 time{position:absolute;bottom:6px;right:7px;padding:4px 7px;font-size:12px;color:white;background:#051620ed;border-radius:6px}
+em{display:inline-block;font-size:13px;font-style:normal;color:#076557;background:#dcf7ee;border-radius:5px;padding:2px 6px;margin:0 6px 3px 0}
 strong{font-size:17px;line-height:1.45}
 small{font-size:14px;line-height:1.6;color:#506580}
 .extension{padding:16px 0;border-top:1px solid #dce6ef;font-size:15px;line-height:1.7}
@@ -80,8 +81,8 @@ select{display:none}
   h2{font-size:18px}
   select{display:block;margin:12px 16px;padding:10px;font:inherit;border:1px solid #c7d9e2;background:#f5f9fb;color:#184157;border-radius:10px}
   .unit{padding:0 16px 16px}
-  .pair{margin-top:0}
+  .videos{margin-top:0;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(max-width:560px){.pair{grid-template-columns:1fr}}
+@media(max-width:560px){.videos{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){img{transition:transform .25s}.play-lesson:hover img{transform:scale(1.025)}}
 </style>
