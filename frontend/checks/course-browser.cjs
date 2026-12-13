@@ -135,14 +135,14 @@ async function main(){
         await Promise.all(list.map(img=>img.decode()))
         return list.map(img=>img.getAttribute('src'))
       })
-      assert.equal(images.length,3)
+      assert.equal(images.length,5)
       images.forEach(src=>posters.add(src))
     }
     for(let n=1;n<=16;n++){
       await catalog.locator('select').selectOption(String(n))
       await checkPosters()
     }
-    assert.equal(posters.size,48)
+    assert.equal(posters.size,80)
     await catalog.locator('select').selectOption('10')
     await catalog.locator('[data-lesson="10b"]').click()
     await page.waitForFunction(()=>document.querySelector('.micro video')?.currentTime>0.1)
@@ -173,7 +173,7 @@ async function main(){
     await page.setViewportSize({width:390,height:844})
     await catalog.locator('select').selectOption('4')
     await checkPosters()
-    assert.equal(await catalog.locator('.play-lesson').count(),3)
+    assert.equal(await catalog.locator('.play-lesson').count(),5)
     assert.ok(await catalog.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
     await page.screenshot({path:'catalog390.png'})
     await catalog.locator('[data-lesson="04b"]').click()

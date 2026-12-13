@@ -55,7 +55,7 @@ def check_lesson(video, scripts):
 def main():
     rows = json.loads((DATA / "lessons.json").read_text())
     scripts = stories()
-    assert Counter(v["number"] for v in rows) == {n: 3 for n in range(1, 17)}
+    assert Counter(v["number"] for v in rows) == {n: 5 for n in range(1, 17)}
     assert {v["id"] for v in rows} == set(scripts) | {"fault"} == set(json.loads((DATA / "cases.json").read_text()))
     units = {}
     for v in rows:

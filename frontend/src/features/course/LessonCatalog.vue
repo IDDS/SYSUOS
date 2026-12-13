@@ -1,10 +1,20 @@
 <script setup lang="ts">
 import {computed,shallowRef,onMounted,useTemplateRef} from 'vue'
-import {units,clock} from './lessons'
+import {lessons,units,clock} from './lessons'
 const props=defineProps<{start:number}>()
 const emit=defineEmits<{close:[],video:[id:string]}>()
 const selected=shallowRef(props.start)
 const unit=computed(()=>units.find(row=>row.number===selected.value)!)
+const query=shallowRef('')
+const keyword=computed(()=>query.value.trim().toLowerCase())
+const videos=computed(()=>keyword.value ? lessons.filter(v=>
+  [v.title,v.topic,v.slide,v.setup,v.question,...v.chapters.map(c=>c.title)]
+    .join(' ').toLowerCase().includes(keyword.value)
+) : unit.value.videos)
+function choose(number:number){
+  selected.value=number
+  query.value=''
+}
 const chapters=useTemplateRef<HTMLElement>('chapters')
 onMounted(()=>chapters.value?.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'}))
 </script>
@@ -17,22 +27,28 @@ onMounted(()=>chapters.value?.querySelector('[aria-current]')?.scrollIntoView({b
       <button aria-label="关闭微课目录" @click="emit('close')">×</button>
     </header>
     <nav ref="chapters" aria-label="按章选择微课">
-      <button v-for="row in units" :key="row.number" :aria-current="selected===row.number?'true':undefined"
-        @click="selected=row.number"><span>{{String(row.number).padStart(2,'0')}}</span>{{row.name}}</button>
+      <button v-for="row in units" :key="row.number" :aria-current="!keyword && selected===row.number?'true':undefined"
+        @click="choose(row.number)"><span>{{String(row.number).padStart(2,'0')}}</span>{{row.name}}</button>
     </nav>
-    <select v-model="selected" aria-label="选择微课章节">
+    <select :value="keyword?0:selected" @change="choose(Number(($event.target as HTMLSelectElement).value))" aria-label="选择微课章节">
+      <option v-if="keyword" disabled :value="0">选择章节结束搜索</option>
       <option v-for="row in units" :key="row.number" :value="row.number">第 {{row.number}} 章 · {{row.name}}</option>
     </select>
     <section :key="unit.number" class="unit">
-      <h3>第 {{unit.number}} 章 · {{unit.name}}</h3>
+      <div class="finder">
+        <input v-model="query" type="search" aria-label="搜索全部微课" :placeholder="'搜索全部 '+lessons.length+' 部微课，例如 FIFO、写时复制'" maxlength="60"/>
+        <button v-if="query" @click="query=''">清空</button>
+      </div>
+      <p v-if="keyword" class="found" role="status">{{videos.length ? '找到 '+videos.length+' 部微课' : '未找到相关微课，请换个关键词或选择章节。'}}</p>
+      <h3 v-else>第 {{unit.number}} 章 · {{unit.name}}</h3>
       <div class="videos">
-        <button v-for="v in unit.videos" :key="v.id" class="play-lesson" :data-lesson="v.id" @click="emit('video',v.id)">
-          <span class="poster"><img :src="'./lessons/'+v.id+'.webp'" alt=""/><time>▶　{{clock(Math.round(v.duration))}}</time></span>
-          <strong><em v-if="v.id.endsWith('c')">十步推演</em>{{v.title}}</strong>
+        <button v-for="v in videos" :key="v.id" class="play-lesson" :data-lesson="v.id" @click="emit('video',v.id)">
+          <span class="poster"><img :loading="keyword?'lazy':'eager'" :src="'./lessons/'+v.id+'.webp'" alt=""/><time>▶　{{clock(Math.round(v.duration))}}</time></span>
+          <strong><em v-if="keyword">第 {{v.number}} 章</em><em v-else-if="v.id.endsWith('c')">十步推演</em><em v-else-if="/[de]$/.test(v.id)">对照演算</em>{{v.title}}</strong>
           <small>{{v.chapters.map(c=>c.title).join(' · ')}}</small>
         </button>
       </div>
-      <section class="extension" v-for="item in unit.materials" :key="item.id">
+      <section class="extension" v-for="item in keyword?[]:unit.materials" :key="item.id">
         <div><strong>{{item.extension.name}}</strong>
           <a :href="item.showDeck" :download="item.slide+'-微课放映.pptx'">{{unit.materials.length>1?item.slide.split(' · ')[1]:'本章'}}微课放映 ↓</a>
         </div>
@@ -58,7 +74,12 @@ nav{background:#f4f8fa;padding:12px 10px}
 nav button{display:flex;align-items:center;gap:12px;color:#38566d;padding:11px 12px;width:100%;text-align:left;font-size:15px}
 nav span{font:14px ui-monospace,monospace}
 nav [aria-current]{color:#075849;background:#d5f2e8;font-weight:700}
-.unit{padding:24px 30px}
+.unit{padding:20px 26px}
+.finder{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.finder input{min-width:0;flex:1;font:inherit;font-size:15px;line-height:1.6;padding:9px 13px;border:1px solid #c5d9e0;color:#163445;border-radius:10px;background:#f6fafb}
+.finder button,.found{color:#075849;font-size:15px}
+.finder input:focus-visible{outline:2px solid #10856e}
+.found{margin-bottom:14px}
 .videos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:20px 0}
 .play-lesson{text-align:left;padding:0;color:inherit;display:flex;flex-direction:column;gap:8px}
 .play-lesson:hover{background:transparent;color:#095da5}

@@ -20,12 +20,12 @@ const reading={
 }
 const slides=new Set(videos.map(v=>v.slide))
 assert.equal(slides.size,18)
-assert.equal(videos.length,48)
+assert.equal(videos.length,80)
 assert.equal(Object.keys(answers).length,videos.length)
 fs.mkdirSync('frames',{recursive:true})
 for(const v of videos){
   const cues=fs.readFileSync('media/'+v.id+'.vtt','utf8').trim().split(/\n\n+/).slice(1)
-  const end=cues[v.id.endsWith('c')?8:4].split('\n')[0].split(' --> ')[1].split(':').reduce((t,x)=>t*60+Number(x),0)
+  const end=cues[v.id.endsWith('c')?8:/[de]$/.test(v.id)?6:4].split('\n')[0].split(' --> ')[1].split(':').reduce((t,x)=>t*60+Number(x),0)
   const jpg='frames/'+v.id+'.jpg'
   execFileSync('ffmpeg',['-v','error','-y','-ss',String(v.id==='fault'?152:end-0.65),'-i','media/'+v.id+'.mp4','-frames:v','1','-q:v','2',jpg])
 }
@@ -44,7 +44,7 @@ async function deck(units,filename,cover=false){
     page.background={color:navy}
     label(page,'操作系统',0.84,1.9,11.65,1.4,68,'FFFFFF',{bold:true})
     label(page,'从开机引导到进程隔离',0.88,3.6,11.6,.74,32,mint)
-    label(page,'16 章   /   48 部动画微课配套讲义',.89,6,11.5,.55,18,'D4E3F1')
+    label(page,'16 章   /   80 部动画微课配套讲义',.89,6,11.5,.55,18,'D4E3F1')
   }
   for(const unit of units){
     const list=videos.filter(v=>v.slide===unit)

@@ -57,6 +57,13 @@ const questions=lesson.id==='fault' ? [
 const trace=traceQuestions[lesson.id]
 const prediction=lesson.id==='10b'?'把 LRU 换成先进先出（FIFO），同样的序列会缺页几次？':lesson.question
 const followup=computed(()=>{
+  if(/[de]$/.test(lesson.id)){
+    if(step.value===7)return prediction
+    const label=lesson.chapters[active.value].title
+    return step.value%2===0
+      ? '“'+label+'”开始时，上下两行分别表示什么？下一步会发生什么变化？'
+      : '请根据“'+label+'”这一步的数值和状态，解释两行之间的关系。'
+  }
   if(lesson.id.endsWith('c')){
     const title=lesson.chapters[active.value].title
     if(step.value===cues.value.length-1)return prediction
@@ -97,7 +104,7 @@ function jump(seconds:number,resume=false){
 function ask(){
   video.value?.pause()
   if(practice.value)emit('ask',lesson.setup+prediction)
-  else if(trace || lesson.id.endsWith('c'))emit('ask',[lesson.setup,cue.value,followup.value].filter(Boolean).join('\n'))
+  else if(trace || /[cde]$/.test(lesson.id))emit('ask',[lesson.title,lesson.setup,cue.value,followup.value].filter(Boolean).join('\n'))
   else emit('ask',followup.value)
 }
 async function fullscreen(){

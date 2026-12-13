@@ -35,7 +35,10 @@ def frame(key,item,k,p,progress,poster=False):
     headline=item["title"]
     assert b.label(headline,60,WHITE,KAI).width<1500
     text(800,173,headline,60)
-    if "icons" in item:
+    if "lanes" in item:
+        from compare import draw
+        draw(item,k,p,poster)
+    elif "icons" in item:
         from journeys import draw
         draw(item, k, p, poster)
     elif key in traces.SCENES:

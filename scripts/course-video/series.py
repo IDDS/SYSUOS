@@ -9,6 +9,17 @@ def stories():
     for path in sorted(Path(__file__).parent.glob("part*.txt")):
         for block in path.read_text().strip().split("\n\n"):
             header, *lines = block.splitlines()
+            if header.split("|")[0].endswith(("d", "e")):
+                key,title,topic,upper,lower,sections,question,setup,result,answer = header.split("|")
+                steps = []
+                for row in lines:
+                    a,b,caption,spoken = row.split("|")
+                    assert len(spoken)<=58 and max(len(a.split(",")),len(b.split(",")))<=12, (key,caption)
+                    steps.append(("",caption,spoken,(a.split(","),b.split(","))))
+                assert len(steps)==8 and len(sections.split())==4 and key not in all_stories
+                all_stories[key]=dict(title=title,topic=topic,lanes=(upper,lower),sections=sections.split(),
+                    question=question,steps=steps,number=int(key[:2]),example=dict(setup=setup,result=result,answer=answer))
+                continue
             if header.split("|")[0].endswith("c"):
                 key,title,topic,objects,icons,sections,question,setup,result,answer = header.split("|")
                 steps = []

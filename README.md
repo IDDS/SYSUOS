@@ -4,10 +4,32 @@
 
 在对话中追问操作系统概念、查阅引用页，再从知识图谱进入 xv6、rCore 或 Linux 源码。学生可自行注册、保存会话和查看学习轨迹。教师可在自己的课程实例中添加资料、查看问答。建议每门课程使用独立的实例和数据库。
 
+## 界面预览
+
+在问答工作台输入问题，或从课件例题开始。下图展示本地讲解模式，使用临时演示账号。
+
+[![小核问答工作台，包含提问框、学习轨迹和死锁互动例题](docs/screenshots/workspace.png)](docs/screenshots/workspace.png)
+
+### 跟着第 10 章学虚拟内存
+
+从「缺页异常」进入知识图谱，沿着关联节点查看页表、按需分页和写时复制。点击「源码对照」可以并排阅读 xv6 和 Linux 的处理路径。点击下图可查看大图。
+
+| 知识图谱 · 缺页异常 | 源码对照 · xv6 与 Linux |
+| --- | --- |
+| [![缺页异常的前置知识与进阶主题](docs/screenshots/graph.png)](docs/screenshots/graph.png) | [![xv6 的 vmfault 和 Linux 的 handle_page_fault 源码](docs/screenshots/source.png)](docs/screenshots/source.png) |
+
+在「全部微课」搜索 `FIFO`，播放[页框多一个，缺页次数反而增加？](frontend/course-public/lessons/10d.mp4)。试着在最后一次访问前暂停，预测哪一组会缺页，再用「下一步」核对。
+
+| 微课目录 · 按章浏览或搜索 | 分步播放 · 对照三个与四个页框 |
+| --- | --- |
+| [![第 10 章的五部动画微课](docs/screenshots/catalog.png)](docs/screenshots/catalog.png) | [![先进先出页面置换的贝拉迪异常示例](docs/screenshots/lecture.png)](docs/screenshots/lecture.png) |
+
 ## 教学资源
 
+下载整个仓库并解压，双击根目录下的 `动画微课.html` 即可离线观看。请保留 `frontend/course-public/lessons/` 的相对位置。支持按章节筛选、关键词搜索、分段跳转和课堂预测。
+
 - 16 章中文主讲义共 18 份，按课堂放映版分页，保留图表。检索文本与公开讲义页序对应，纯图片页可能没有可检索文字。
-- 48 部动画微课共 50 分 43 秒。每章 3 部，其中 1 部以十个步骤推演完整案例。配有中文字幕、[放映版 PPT](frontend/course-public/lessons/show-course.pptx) 和 [可编辑 PPT](frontend/course-public/lessons/course.pptx)。合订本共 116 页。另有[课堂图解](课件/中文修订版/课堂图解.pdf)、[技术专题与国内系统实例](课件/中文修订版/技术专题与国内系统实例.pdf)和[论文导读](课件/中文修订版/论文导读.pdf)。
+- 80 部动画微课共 88 分 43 秒。每章 5 部，含 1 部十步推演和 2 部对照演算。配有中文字幕、[放映版 PPT](frontend/course-public/lessons/show-course.pptx) 和 [可编辑 PPT](frontend/course-public/lessons/course.pptx)。合订本共 180 页。另有[课堂图解](课件/中文修订版/课堂图解.pdf)、[技术专题与国内系统实例](课件/中文修订版/技术专题与国内系统实例.pdf)和[论文导读](课件/中文修订版/论文导读.pdf)。
 - [论文扩展书目](课件/中文修订版/扩展文献.csv)含 84,055 条题录。[全文入口与版本说明](课程资料/论文/来源.md)列出 893 篇论文的来源。教材、论文按原站提供的方式访问，仓库不附受限全文。
 - [内核源码与上游许可](frontend/course-public/code/NOTICE.txt) · [公开竞赛项目](frontend/src/features/course/competitions.tsv) · [知识点](frontend/src/features/course/knowledge.tsv)
 
