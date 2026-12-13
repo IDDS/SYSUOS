@@ -1,0 +1,158 @@
+{
+  "第 1 章 · 计算机系统概述": {
+    "code": "01a",
+    "pages": 144,
+    "excluded": [
+      3,
+      4,
+      5,
+      6,
+      16,
+      17,
+      18,
+      19,
+      24,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+    ],
+    "hidden": 2,
+    "bytes": 34193284
+  },
+  "第 2 章 · 操作系统结构": {
+    "code": "02a",
+    "pages": 172,
+    "excluded": [
+      44
+    ],
+    "hidden": 1,
+    "bytes": 39932442
+  },
+  "第 3 章 · 中断和异常": {
+    "code": "03a",
+    "pages": 36,
+    "excluded": [],
+    "hidden": 0,
+    "bytes": 7531683
+  },
+  "第 4 章 · 进程-part1": {
+    "code": "04a",
+    "pages": 126,
+    "excluded": [],
+    "hidden": 3,
+    "bytes": 27033091
+  },
+  "第 4 章 · 进程-part2": {
+    "code": "04b",
+    "pages": 123,
+    "excluded": [],
+    "hidden": 1,
+    "bytes": 28933982
+  },
+  "第 5 章 · 线程": {
+    "code": "05a",
+    "pages": 87,
+    "excluded": [],
+    "hidden": 1,
+    "bytes": 18798562
+  },
+  "第 6 章 · CPU调度": {
+    "code": "06a",
+    "pages": 212,
+    "excluded": [],
+    "hidden": 1,
+    "bytes": 42794852
+  },
+  "第 7 章 · 同步": {
+    "code": "07a",
+    "pages": 131,
+    "excluded": [],
+    "hidden": 1,
+    "bytes": 29270409
+  },
+  "第 8 章 · 死锁": {
+    "code": "08a",
+    "pages": 63,
+    "excluded": [],
+    "hidden": 0,
+    "bytes": 13437844
+  },
+  "第 9 章 · 物理内存管理": {
+    "code": "09a",
+    "pages": 119,
+    "excluded": [],
+    "hidden": 0,
+    "bytes": 25324561
+  },
+  "第 10 章 · 虚拟内存管理": {
+    "code": "fault",
+    "pages": 105,
+    "excluded": [],
+    "hidden": 0,
+    "bytes": 22559962
+  },
+  "第 11 章 · 大容量存储": {
+    "code": "11a",
+    "pages": 75,
+    "excluded": [],
+    "hidden": 1,
+    "bytes": 19682561
+  },
+  "第 12 章 · IO系统": {
+    "code": "12a",
+    "pages": 57,
+    "excluded": [],
+    "hidden": 0,
+    "bytes": 12502913
+  },
+  "第 13 章 · 文件系统": {
+    "code": "13a",
+    "pages": 43,
+    "excluded": [],
+    "hidden": 0,
+    "bytes": 8606204
+  },
+  "第 14 章 · 文件系统实现": {
+    "code": "14a",
+    "pages": 46,
+    "excluded": [],
+    "hidden": 0,
+    "bytes": 9234314
+  },
+  "第 15 章 · 典型文件系统": {
+    "code": "15a",
+    "pages": 185,
+    "excluded": [],
+    "hidden": 2,
+    "bytes": 39342624
+  },
+  "第 16 章 · 安全": {
+    "code": "16a",
+    "pages": 61,
+    "excluded": [],
+    "hidden": 0,
+    "bytes": 12346478
+  },
+  "第 16 章 · 虚拟化": {
+    "code": "16b",
+    "pages": 40,
+    "excluded": [],
+    "hidden": 0,
+    "bytes": 9487070
+  }
+}
