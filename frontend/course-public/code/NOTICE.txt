@@ -1,0 +1,18 @@
+操作系统课程 · 上游源码来源
+
+这里保存独立的上游源码文件及其许可文本，保留原文件内容和署名。文件名末尾统一增加 .txt，供浏览器按纯文本打开。阅读提示与关联标签由本课程另行编写。
+
+xv6 RISC-V
+https://github.com/mit-pdos/xv6-riscv/tree/fa2ddcb7ca87a77af579380a6eafd5aff163b44f
+许可见 xv6/LICENSE.txt
+
+rCore Tutorial v3 · ch8
+https://github.com/rcore-os/rCore-Tutorial-v3/tree/3b1bc659ffdbbe0dcf457ddd81ed45261bf3dc75
+许可见 rcore/LICENSE.txt
+
+Linux v6.12
+https://github.com/torvalds/linux/tree/adc218676eef25575469234709c2d87185ca223a
+保留各文件的 SPDX 声明。许可文本及例外见
+linux/COPYING.txt
+linux/LICENSES/preferred/GPL-2.0.txt
+linux/LICENSES/exceptions/Linux-syscall-note.txt
