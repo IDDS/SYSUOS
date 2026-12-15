@@ -6,6 +6,14 @@ import {clock,type Lesson} from './lessons'
 const {lesson,backLabel}=defineProps<{lesson:Lesson,backLabel:string}>()
 const emit=defineEmits<{close:[],back:[],catalog:[],ask:[text:string]}>()
 const asset='./lessons/'+lesson.id
+const lab=computed(()=>{
+  const id=lesson.id
+  if(['07c','07r'].includes(id))return {file:'condition-lab.html#'+id,title:'条件变量'}
+  if(['07i','07j','07p'].includes(id))return {file:'pv-lab.html#'+id,title:'信号量调度'}
+  if(['07k','07l'].includes(id))return {file:'readers-lab.html#'+id,title:'读者与写者'}
+  if(['08h','08p'].includes(id))return {file:'dining-lab.html#'+id,title:'哲学家就餐'}
+  if(['13b','13c','13d','13f','13g','13p','15a'].includes(id))return {file:'file-lab.html',title:'文件描述符'}
+})
 const video=useTemplateRef<HTMLVideoElement>('video')
 const screen=useTemplateRef<HTMLElement>('screen')
 const playing=shallowRef(false)
@@ -228,10 +236,9 @@ onBeforeUnmount(()=>{cancelReplay();video.value?.pause()})
           <button class="checkpoint" @click="pauseForQuestion">做定格题 · 第 {{lesson.pauseStep}} 步</button>
         </template>
         <button class="catalog-link" @click="emit('catalog')">全部微课</button>
-        <a v-if="['13b','13c','13d','13f','13g','13p','15a'].includes(lesson.id)"
-          class="download" href="./lessons/file-lab.html" target="_blank" rel="noopener" @click="video?.pause()">动手实验 · 文件描述符</a>
+        <a v-if="lab" class="download" :href="'./lessons/'+lab.file" target="_blank" rel="noopener" @click="video?.pause()">动手实验 · {{ lab.title }}</a>
         <a v-if="lesson.supplement" class="download" :href="lesson.supplement.href" :download="lesson.supplement.download">精讲 PPT ↓</a>
-        <a v-else class="download" :href="lesson.showDeck" :download="lesson.slide+'-微课放映.pptx'">放映 PPT ↓</a>
+        <a v-else class="download" :href="lesson.showDeck" :download="lesson.slide+'-微课放映.pptx'">{{lesson.series==='核心微课'?'本章放映 PPT':'放映 PPT'}} ↓</a>
         <a class="download" :href="asset+'.mp4'" :download="lesson.slide+'-'+lesson.title+'.mp4'">下载视频 ↓</a>
       </nav>
     </div>

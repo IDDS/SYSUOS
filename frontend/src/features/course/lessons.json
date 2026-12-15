@@ -325,6 +325,81 @@
     "sequence": 4
   },
   {
+    "id": "01s",
+    "duration": 42.167,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "顺序取指"
+      },
+      {
+        "time": 12.167,
+        "title": "条件跳转"
+      },
+      {
+        "time": 28.0,
+        "title": "落点验证"
+      }
+    ],
+    "title": "跳转指令怎样改变取指顺序？",
+    "topic": "取指与程序计数器",
+    "number": 1,
+    "question": "条件成立，下一次从哪里取指？",
+    "slide": "第 1 章 · 计算机系统概述",
+    "series": "核心微课",
+    "sequence": 1
+  },
+  {
+    "id": "01t",
+    "duration": 47.167,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "共享副本"
+      },
+      {
+        "time": 15.083,
+        "title": "写入失效"
+      },
+      {
+        "time": 30.917,
+        "title": "再次读取"
+      }
+    ],
+    "title": "两个核心怎样读到同一个新值？",
+    "topic": "缓存一致性",
+    "number": 1,
+    "question": "乙的旧副本失效了，还能直接读出旧值吗？",
+    "slide": "第 1 章 · 计算机系统概述",
+    "series": "核心微课",
+    "sequence": 2
+  },
+  {
+    "id": "01u",
+    "duration": 44.75,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "拆成两段"
+      },
+      {
+        "time": 15.25,
+        "title": "按址存放"
+      },
+      {
+        "time": 29.333,
+        "title": "逆向验算"
+      }
+    ],
+    "title": "整数 258 的第一个字节为什么是 2？",
+    "topic": "小端字节序",
+    "number": 1,
+    "question": "按小端存放，地址 100 处的单字节无符号值是多少？",
+    "slide": "第 1 章 · 计算机系统概述",
+    "series": "核心微课",
+    "sequence": 3
+  },
+  {
     "id": "02a",
     "duration": 48.417,
     "chapters": [
@@ -518,6 +593,81 @@
     "slide": "第 2 章 · 操作系统结构"
   },
   {
+    "id": "02s",
+    "duration": 50.75,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "写入库缓冲"
+      },
+      {
+        "time": 17.25,
+        "title": "主动刷新"
+      },
+      {
+        "time": 34.25,
+        "title": "返回边界"
+      }
+    ],
+    "title": "库函数返回，内核就收到数据了吗？",
+    "topic": "标准输出与刷新",
+    "number": 2,
+    "question": "刷新成功能证明文件已持久化吗？",
+    "slide": "第 2 章 · 操作系统结构",
+    "series": "核心微课",
+    "sequence": 4
+  },
+  {
+    "id": "02t",
+    "duration": 47.583,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "进入内核"
+      },
+      {
+        "time": 16.25,
+        "title": "两条路径"
+      },
+      {
+        "time": 31.333,
+        "title": "返回用户态"
+      }
+    ],
+    "title": "一次系统调用一定会换进程吗？",
+    "topic": "模式切换与进程切换",
+    "number": 2,
+    "question": "内核能立即完成请求，必须调度乙吗？",
+    "slide": "第 2 章 · 操作系统结构",
+    "series": "核心微课",
+    "sequence": 5
+  },
+  {
+    "id": "02u",
+    "duration": 48.0,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "部分交付"
+      },
+      {
+        "time": 15.75,
+        "title": "信号打断"
+      },
+      {
+        "time": 30.5,
+        "title": "补齐请求"
+      }
+    ],
+    "title": "读到一半来了信号，应该从头读吗？",
+    "topic": "信号中断与短读",
+    "number": 2,
+    "question": "这次读取返回 3，下一次请求应该填到哪里？",
+    "slide": "第 2 章 · 操作系统结构",
+    "series": "核心微课",
+    "sequence": 6
+  },
+  {
     "id": "03a",
     "duration": 51.833,
     "chapters": [
@@ -709,6 +859,81 @@
     "number": 3,
     "question": "如果第二个请求不能抢占，第一个处理程序会被它打断吗？",
     "slide": "第 3 章 · 中断和异常"
+  },
+  {
+    "id": "03s",
+    "duration": 47.0,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "取得编号"
+      },
+      {
+        "time": 16.583,
+        "title": "定位表项"
+      },
+      {
+        "time": 32.083,
+        "title": "跳转入口"
+      }
+    ],
+    "title": "中断号怎样找到处理程序？",
+    "topic": "中断向量表",
+    "number": 3,
+    "question": "表项地址是1048，里面存着5000，去哪执行？",
+    "slide": "第 3 章 · 中断和异常",
+    "series": "核心微课",
+    "sequence": 7
+  },
+  {
+    "id": "03t",
+    "duration": 49.0,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "发出访问"
+      },
+      {
+        "time": 17.0,
+        "title": "确认权限"
+      },
+      {
+        "time": 33.25,
+        "title": "处理结果"
+      }
+    ],
+    "title": "同一条写指令，什么时候不能重试？",
+    "topic": "异常与保护",
+    "number": 3,
+    "question": "地址合法但只允许读，能直接补一个可写页吗？",
+    "slide": "第 3 章 · 中断和异常",
+    "series": "核心微课",
+    "sequence": 8
+  },
+  {
+    "id": "03u",
+    "duration": 48.75,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "拉高请求"
+      },
+      {
+        "time": 15.25,
+        "title": "恢复接收"
+      },
+      {
+        "time": 32.333,
+        "title": "清除源头"
+      }
+    ],
+    "title": "中断已经确认，为什么又响了一次？",
+    "topic": "电平触发中断",
+    "number": 3,
+    "question": "解除屏蔽时请求线仍为高电平，还会再触发吗？",
+    "slide": "第 3 章 · 中断和异常",
+    "series": "核心微课",
+    "sequence": 9
   },
   {
     "id": "04a",
@@ -937,6 +1162,81 @@
     "sequence": 6
   },
   {
+    "id": "04s",
+    "duration": 47.25,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "发起读取"
+      },
+      {
+        "time": 17.0,
+        "title": "完成唤醒"
+      },
+      {
+        "time": 32.0,
+        "title": "调度运行"
+      }
+    ],
+    "title": "进程被唤醒，就立刻运行吗？",
+    "topic": "进程状态迁移",
+    "number": 4,
+    "question": "甲已就绪，乙还没用完时间片，甲必然立即运行吗？",
+    "slide": "第 4 章 · 进程-part1",
+    "series": "核心微课",
+    "sequence": 10
+  },
+  {
+    "id": "04t",
+    "duration": 49.917,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "映射同页"
+      },
+      {
+        "time": 17.417,
+        "title": "发布数据"
+      },
+      {
+        "time": 32.667,
+        "title": "等待完成"
+      }
+    ],
+    "title": "共享内存传数据，谁来保证先后？",
+    "topic": "共享内存通信",
+    "number": 4,
+    "question": "乙拿到完成许可后，应该读到哪个数？",
+    "slide": "第 4 章 · 进程-part2",
+    "series": "核心微课",
+    "sequence": 11
+  },
+  {
+    "id": "04u",
+    "duration": 49.083,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "暂存输出"
+      },
+      {
+        "time": 14.833,
+        "title": "复制进程"
+      },
+      {
+        "time": 31.667,
+        "title": "分别刷新"
+      }
+    ],
+    "title": "只打印一次，为什么文件里出现两个字？",
+    "topic": "进程复制与输出缓冲",
+    "number": 4,
+    "question": "两个进程都正常退出并成功刷新，文件新增几个 A？",
+    "slide": "第 4 章 · 进程-part1",
+    "series": "核心微课",
+    "sequence": 12
+  },
+  {
     "id": "05a",
     "duration": 49.917,
     "chapters": [
@@ -1163,6 +1463,81 @@
     "sequence": 2
   },
   {
+    "id": "05s",
+    "duration": 48.917,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "独立实例"
+      },
+      {
+        "time": 16.0,
+        "title": "分别修改"
+      },
+      {
+        "time": 32.75,
+        "title": "再次读取"
+      }
+    ],
+    "title": "同一个变量名，为什么两个线程读到不同值？",
+    "topic": "线程局部存储",
+    "number": 5,
+    "question": "乙改写自己的副本后，甲读到多少？",
+    "slide": "第 5 章 · 线程",
+    "series": "核心微课",
+    "sequence": 13
+  },
+  {
+    "id": "05t",
+    "duration": 48.417,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "估计下界"
+      },
+      {
+        "time": 15.25,
+        "title": "两轮执行"
+      },
+      {
+        "time": 31.667,
+        "title": "增加线程"
+      }
+    ],
+    "title": "线程越多，为什么程序不再变快？",
+    "topic": "线程并行度",
+    "number": 5,
+    "question": "只有两个核心，四个任务最少要几毫秒？",
+    "slide": "第 5 章 · 线程",
+    "series": "核心微课",
+    "sequence": 14
+  },
+  {
+    "id": "05u",
+    "duration": 46.417,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "分配两端"
+      },
+      {
+        "time": 14.917,
+        "title": "争最后一项"
+      },
+      {
+        "time": 29.5,
+        "title": "核对归属"
+      }
+    ],
+    "title": "同事还有三件活，空闲线程怎样帮忙？",
+    "topic": "工作窃取与双端队列",
+    "number": 5,
+    "question": "两端指向同一个任务，两个线程可以各执行一次吗？",
+    "slide": "第 5 章 · 线程",
+    "series": "核心微课",
+    "sequence": 15
+  },
+  {
     "id": "06a",
     "duration": 48.5,
     "chapters": [
@@ -1354,6 +1729,81 @@
     "number": 6,
     "question": "若乙在时刻一就到达，同级按先来先服务且不抢占，最早何时运行？",
     "slide": "第 6 章 · CPU调度"
+  },
+  {
+    "id": "06s",
+    "duration": 47.75,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "到达时刻"
+      },
+      {
+        "time": 15.0,
+        "title": "首次运行"
+      },
+      {
+        "time": 30.333,
+        "title": "最终完成"
+      }
+    ],
+    "title": "响应时间和周转时间差在哪里？",
+    "topic": "调度指标",
+    "number": 6,
+    "question": "甲在时刻2到达，时刻12完成，周转时间是多少？",
+    "slide": "第 6 章 · CPU调度",
+    "series": "核心微课",
+    "sequence": 16
+  },
+  {
+    "id": "06t",
+    "duration": 51.917,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "设定步幅"
+      },
+      {
+        "time": 17.417,
+        "title": "选择最小"
+      },
+      {
+        "time": 34.417,
+        "title": "核对份额"
+      }
+    ],
+    "title": "按权重分处理器，谁先再跑一次？",
+    "topic": "步幅调度",
+    "number": 6,
+    "question": "甲累计值为4，乙为2，下一个时间片给谁？",
+    "slide": "第 6 章 · CPU调度",
+    "series": "核心微课",
+    "sequence": 17
+  },
+  {
+    "id": "06u",
+    "duration": 50.417,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "甲先运行"
+      },
+      {
+        "time": 15.833,
+        "title": "比较期限"
+      },
+      {
+        "time": 32.833,
+        "title": "验算完成"
+      }
+    ],
+    "title": "新任务要抢占，先看谁的截止时间？",
+    "topic": "最早截止时间优先",
+    "number": 6,
+    "question": "时刻 2，乙的绝对截止时间是 5，甲是 8，应先运行谁？",
+    "slide": "第 6 章 · CPU调度",
+    "series": "核心微课",
+    "sequence": 18
   },
   {
     "id": "07a",
@@ -1912,6 +2362,81 @@
     "sequence": 3
   },
   {
+    "id": "07s",
+    "duration": 56.667,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "先到等待"
+      },
+      {
+        "time": 18.75,
+        "title": "最后到达"
+      },
+      {
+        "time": 36.667,
+        "title": "放行顺序"
+      }
+    ],
+    "title": "三个人都到齐，才能开始下一轮吗？",
+    "topic": "屏障同步",
+    "number": 7,
+    "question": "丙到达使屏障凑齐三人，甲一定最先继续吗？",
+    "slide": "第 7 章 · 同步",
+    "series": "核心微课",
+    "sequence": 19
+  },
+  {
+    "id": "07t",
+    "duration": 49.0,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "读取旧值"
+      },
+      {
+        "time": 16.417,
+        "title": "竞争更新"
+      },
+      {
+        "time": 32.667,
+        "title": "重试提交"
+      }
+    ],
+    "title": "比较并交换失败后，为什么要重新计算？",
+    "topic": "原子比较并交换",
+    "number": 7,
+    "question": "乙还拿着旧值5，应该直接写6吗？",
+    "slide": "第 7 章 · 同步",
+    "series": "核心微课",
+    "sequence": 20
+  },
+  {
+    "id": "07u",
+    "duration": 50.583,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "占用座位"
+      },
+      {
+        "time": 16.333,
+        "title": "店满离开"
+      },
+      {
+        "time": 33.75,
+        "title": "交还许可"
+      }
+    ],
+    "title": "等候椅坐满了，下一位顾客该怎么办？",
+    "topic": "理发店信号量与等候席",
+    "number": 7,
+    "question": "甲从等候椅起身去理发，什么时候归还空椅许可？",
+    "slide": "第 7 章 · 同步",
+    "series": "核心微课",
+    "sequence": 21
+  },
+  {
     "id": "08a",
     "duration": 49.417,
     "chapters": [
@@ -2171,6 +2696,81 @@
     "sequence": 4
   },
   {
+    "id": "08s",
+    "duration": 55.25,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "形成环路"
+      },
+      {
+        "time": 16.25,
+        "title": "第三方归还"
+      },
+      {
+        "time": 35.583,
+        "title": "解除等待"
+      }
+    ],
+    "title": "有等待环，为什么未必死锁？",
+    "topic": "多实例资源分配图",
+    "number": 8,
+    "question": "丙能独立结束并归还一个A类资源，环还一定锁死吗？",
+    "slide": "第 8 章 · 死锁",
+    "series": "核心微课",
+    "sequence": 22
+  },
+  {
+    "id": "08t",
+    "duration": 55.167,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "核对需求"
+      },
+      {
+        "time": 19.167,
+        "title": "假设分配"
+      },
+      {
+        "time": 37.25,
+        "title": "撤销试分配"
+      }
+    ],
+    "title": "资源够分，为什么还要推迟申请？",
+    "topic": "银行家算法试分配",
+    "number": 8,
+    "question": "试分配后只剩1份，甲乙都还需要2份，能保证谁先完成？",
+    "slide": "第 8 章 · 死锁",
+    "series": "核心微课",
+    "sequence": 23
+  },
+  {
+    "id": "08u",
+    "duration": 48.417,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "共享读锁"
+      },
+      {
+        "time": 16.75,
+        "title": "保留再等"
+      },
+      {
+        "time": 31.667,
+        "title": "释放重检"
+      }
+    ],
+    "title": "两个人都持有读锁，能一起升级吗？",
+    "topic": "读写锁升级死锁",
+    "number": 8,
+    "question": "两人都保留读锁，阻塞等待独占，谁能先成功？",
+    "slide": "第 8 章 · 死锁",
+    "series": "核心微课",
+    "sequence": 24
+  },
+  {
     "id": "09a",
     "duration": 50.833,
     "chapters": [
@@ -2428,6 +3028,81 @@
     "slide": "第 9 章 · 物理内存管理",
     "series": "内存精讲",
     "sequence": 2
+  },
+  {
+    "id": "09s",
+    "duration": 53.083,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "确定边界"
+      },
+      {
+        "time": 18.417,
+        "title": "合法访问"
+      },
+      {
+        "time": 36.083,
+        "title": "越界拦截"
+      }
+    ],
+    "title": "基址加界限，最后一个字节在哪？",
+    "topic": "动态重定位",
+    "number": 9,
+    "question": "偏移等于段长100，能访问吗？",
+    "slide": "第 9 章 · 物理内存管理",
+    "series": "核心微课",
+    "sequence": 25
+  },
+  {
+    "id": "09t",
+    "duration": 50.417,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "拆分地址"
+      },
+      {
+        "time": 16.583,
+        "title": "计算表项"
+      },
+      {
+        "time": 32.917,
+        "title": "换算容量"
+      }
+    ],
+    "title": "一张单级页表要占多少内存？",
+    "topic": "页表空间开销",
+    "number": 9,
+    "question": "一百万量级的表项，每项4字节，共占多少？",
+    "slide": "第 9 章 · 物理内存管理",
+    "series": "核心微课",
+    "sequence": 26
+  },
+  {
+    "id": "09u",
+    "duration": 47.333,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "旧映射"
+      },
+      {
+        "time": 16.583,
+        "title": "撤销映射"
+      },
+      {
+        "time": 30.167,
+        "title": "同步确认"
+      }
+    ],
+    "title": "页表已经改了，为什么还要通知另一个核心？",
+    "topic": "多核快表失效",
+    "number": 9,
+    "question": "只清掉甲的快表，就能把旧页框交给别的进程吗？",
+    "slide": "第 9 章 · 物理内存管理",
+    "series": "核心微课",
+    "sequence": 27
   },
   {
     "duration": 211.75,
@@ -2701,6 +3376,81 @@
     "sequence": 4
   },
   {
+    "id": "10s",
+    "duration": 48.417,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "统一单位"
+      },
+      {
+        "time": 17.083,
+        "title": "加权求和"
+      },
+      {
+        "time": 34.0,
+        "title": "性能诊断"
+      }
+    ],
+    "title": "缺页率只有万分之一，代价有多大？",
+    "topic": "有效访问时间",
+    "number": 10,
+    "question": "一次缺页总耗时一毫秒，平均访问时间约多少？",
+    "slide": "第 10 章 · 虚拟内存管理",
+    "series": "核心微课",
+    "sequence": 28
+  },
+  {
+    "id": "10t",
+    "duration": 52.417,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "单独运行"
+      },
+      {
+        "time": 17.417,
+        "title": "交替访问"
+      },
+      {
+        "time": 34.5,
+        "title": "减少并发"
+      }
+    ],
+    "title": "两个程序单独都很快，一起却反复缺页？",
+    "topic": "工作集与抖动",
+    "number": 10,
+    "question": "八页循环访问，仅六个页框，全局最近最少使用置换能命中吗？",
+    "slide": "第 10 章 · 虚拟内存管理",
+    "series": "核心微课",
+    "sequence": 29
+  },
+  {
+    "id": "10u",
+    "duration": 51.667,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "记录次序"
+      },
+      {
+        "time": 18.833,
+        "title": "局部选择"
+      },
+      {
+        "time": 35.75,
+        "title": "全局选择"
+      }
+    ],
+    "title": "一个进程缺页，能换出另一个进程的页面吗？",
+    "topic": "局部与全局置换",
+    "number": 10,
+    "question": "改成全局最近最少使用，最先被淘汰的是哪一页？",
+    "slide": "第 10 章 · 虚拟内存管理",
+    "series": "核心微课",
+    "sequence": 30
+  },
+  {
     "id": "11a",
     "duration": 52.25,
     "chapters": [
@@ -2958,6 +3708,81 @@
     "slide": "第 11 章 · 大容量存储",
     "series": "存储精讲",
     "sequence": 2
+  },
+  {
+    "id": "11s",
+    "duration": 51.333,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "组成镜像"
+      },
+      {
+        "time": 17.5,
+        "title": "分组故障"
+      },
+      {
+        "time": 33.833,
+        "title": "同组故障"
+      }
+    ],
+    "title": "四块盘坏了两块，镜像还能读吗？",
+    "topic": "RAID 10 故障组合",
+    "number": 11,
+    "question": "如果坏的是甲盘和乙盘，第一组还能读吗？",
+    "slide": "第 11 章 · 大容量存储",
+    "series": "核心微课",
+    "sequence": 31
+  },
+  {
+    "id": "11t",
+    "duration": 54.583,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "确定方向"
+      },
+      {
+        "time": 17.583,
+        "title": "扫描到端点"
+      },
+      {
+        "time": 35.833,
+        "title": "提前折返"
+      }
+    ],
+    "title": "磁头扫到尽头才回头吗？",
+    "topic": "扫描调度与电梯算法",
+    "number": 11,
+    "question": "只看当前请求，提前在80折返能少走多少柱面？",
+    "slide": "第 11 章 · 大容量存储",
+    "series": "核心微课",
+    "sequence": 32
+  },
+  {
+    "id": "11u",
+    "duration": 48.083,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "转速换算"
+      },
+      {
+        "time": 16.5,
+        "title": "观察扇区"
+      },
+      {
+        "time": 32.583,
+        "title": "计算延迟"
+      }
+    ],
+    "title": "磁头已经就位，还要等多久？",
+    "topic": "机械硬盘旋转延迟",
+    "number": 11,
+    "question": "每分钟 6000 转，目标扇区还差四分之一圈，需要等多久？",
+    "slide": "第 11 章 · 大容量存储",
+    "series": "核心微课",
+    "sequence": 33
   },
   {
     "id": "12a",
@@ -3219,6 +4044,81 @@
     "sequence": 4
   },
   {
+    "id": "12s",
+    "duration": 55.0,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "准备命令"
+      },
+      {
+        "time": 18.583,
+        "title": "地址译码"
+      },
+      {
+        "time": 36.0,
+        "title": "查看状态"
+      }
+    ],
+    "title": "处理器怎样把命令交给设备？",
+    "topic": "内存映射输入输出",
+    "number": 12,
+    "question": "命令寄存器写入完成，就说明设备任务完成了吗？",
+    "slide": "第 12 章 · IO系统",
+    "series": "核心微课",
+    "sequence": 34
+  },
+  {
+    "id": "12t",
+    "duration": 55.583,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "测量两端"
+      },
+      {
+        "time": 17.667,
+        "title": "寻找瓶颈"
+      },
+      {
+        "time": 36.583,
+        "title": "提升吞吐"
+      }
+    ],
+    "title": "设备带宽翻倍，整体速度也翻倍吗？",
+    "topic": "输入输出吞吐量",
+    "number": 12,
+    "question": "只把设备改成每块2毫秒，稳定后每秒能完成多少块？",
+    "slide": "第 12 章 · IO系统",
+    "series": "核心微课",
+    "sequence": 35
+  },
+  {
+    "id": "12u",
+    "duration": 50.0,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "排队"
+      },
+      {
+        "time": 16.25,
+        "title": "检查边界"
+      },
+      {
+        "time": 32.417,
+        "title": "合并下发"
+      }
+    ],
+    "title": "两次读请求，设备为什么只收到一条？",
+    "topic": "相邻块请求合并",
+    "number": 12,
+    "question": "从块 40 读 4 块，再从块 44 读 2 块，能合并成几块？",
+    "slide": "第 12 章 · IO系统",
+    "series": "核心微课",
+    "sequence": 36
+  },
+  {
     "id": "13a",
     "duration": 54.0,
     "chapters": [
@@ -3478,6 +4378,81 @@
     "sequence": 2
   },
   {
+    "id": "13s",
+    "duration": 57.167,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "独立定位"
+      },
+      {
+        "time": 19.167,
+        "title": "写入覆盖"
+      },
+      {
+        "time": 37.5,
+        "title": "追加对照"
+      }
+    ],
+    "title": "两个进程写日志，先定位末尾够吗？",
+    "topic": "原子追加",
+    "number": 13,
+    "question": "两人都已定位到100，甲先写一字节，乙普通写落在哪？",
+    "slide": "第 13 章 · 文件系统",
+    "series": "核心微课",
+    "sequence": 37
+  },
+  {
+    "id": "13t",
+    "duration": 57.333,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "列出名字"
+      },
+      {
+        "time": 19.167,
+        "title": "逐级查找"
+      },
+      {
+        "time": 36.667,
+        "title": "读取内容"
+      }
+    ],
+    "title": "能列出目录，为什么打不开里面的文件？",
+    "topic": "目录搜索权限",
+    "number": 13,
+    "question": "目录可读但没有搜索权限，知道文件名能直接穿过目录吗？",
+    "slide": "第 13 章 · 文件系统",
+    "series": "核心微课",
+    "sequence": 38
+  },
+  {
+    "id": "13u",
+    "duration": 51.417,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "顺序读取"
+      },
+      {
+        "time": 16.333,
+        "title": "指定偏移"
+      },
+      {
+        "time": 33.583,
+        "title": "继续读取"
+      }
+    ],
+    "title": "跳着读一个字节，会打乱顺序阅读吗？",
+    "topic": "指定偏移读取 pread",
+    "number": 13,
+    "question": "顺序读完前两个字节，再用 pread 读偏移 4，下一次普通读返回什么？",
+    "slide": "第 13 章 · 文件系统",
+    "series": "核心微课",
+    "sequence": 39
+  },
+  {
     "id": "14a",
     "duration": 55.0,
     "chapters": [
@@ -3735,6 +4710,81 @@
     "slide": "第 14 章 · 文件系统实现",
     "series": "文件系统精讲",
     "sequence": 4
+  },
+  {
+    "id": "14s",
+    "duration": 57.25,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "剥去前缀"
+      },
+      {
+        "time": 21.167,
+        "title": "商与余数"
+      },
+      {
+        "time": 38.0,
+        "title": "定位数据"
+      }
+    ],
+    "title": "二级间接索引怎样定位一个数据块？",
+    "topic": "二级间接索引",
+    "number": 14,
+    "question": "剩余编号6，每块4个指针，下层块和槽号各是多少？",
+    "slide": "第 14 章 · 文件系统实现",
+    "series": "核心微课",
+    "sequence": 40
+  },
+  {
+    "id": "14t",
+    "duration": 59.333,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "查重"
+      },
+      {
+        "time": 20.5,
+        "title": "分配节点"
+      },
+      {
+        "time": 39.917,
+        "title": "建立名字"
+      }
+    ],
+    "title": "创建一个空文件，磁盘上要改什么？",
+    "topic": "文件创建与元数据",
+    "number": 14,
+    "question": "没有写入任何内容，也要建立目录项吗？",
+    "slide": "第 14 章 · 文件系统实现",
+    "series": "核心微课",
+    "sequence": 41
+  },
+  {
+    "id": "14u",
+    "duration": 49.917,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "追加一块"
+      },
+      {
+        "time": 16.167,
+        "title": "断电重启"
+      },
+      {
+        "time": 34.917,
+        "title": "检查冲突"
+      }
+    ],
+    "title": "同一个磁盘块，为什么可能被分配两次？",
+    "topic": "崩溃一致性与分配位图",
+    "number": 14,
+    "question": "若只依据未更新的位图分配块 7，会发生什么？",
+    "slide": "第 14 章 · 文件系统实现",
+    "series": "核心微课",
+    "sequence": 42
   },
   {
     "id": "15a",
@@ -4029,6 +5079,81 @@
     "sequence": 2
   },
   {
+    "id": "15s",
+    "duration": 56.5,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "划分块组"
+      },
+      {
+        "time": 22.0,
+        "title": "就近分配"
+      },
+      {
+        "time": 37.75,
+        "title": "空间不足"
+      }
+    ],
+    "title": "块组怎样让文件和索引靠近？",
+    "topic": "ext4 块组与局部性",
+    "number": 15,
+    "question": "本组只剩2块，能在本组连续分出4块吗？",
+    "slide": "第 15 章 · 典型文件系统",
+    "series": "核心微课",
+    "sequence": 43
+  },
+  {
+    "id": "15t",
+    "duration": 57.583,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "设置上限"
+      },
+      {
+        "time": 19.167,
+        "title": "触及限制"
+      },
+      {
+        "time": 37.917,
+        "title": "回收空间"
+      }
+    ],
+    "title": "内存文件系统写满，为什么还有空闲内存？",
+    "topic": "tmpfs 容量上限",
+    "number": 15,
+    "question": "临时文件系统已用满，系统还有内存，能再分配一页吗？",
+    "slide": "第 15 章 · 典型文件系统",
+    "series": "核心微课",
+    "sequence": 44
+  },
+  {
+    "id": "15u",
+    "duration": 48.0,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "原有路径"
+      },
+      {
+        "time": 15.25,
+        "title": "挂载覆盖"
+      },
+      {
+        "time": 30.667,
+        "title": "卸载复查"
+      }
+    ],
+    "title": "挂载之后，原目录里的文件去哪了？",
+    "topic": "挂载点与路径解析",
+    "number": 15,
+    "question": "成功卸载后重新查找原路径，能再次看到旧文件吗？",
+    "slide": "第 15 章 · 典型文件系统",
+    "series": "核心微课",
+    "sequence": 45
+  },
+  {
     "id": "16a",
     "duration": 52.333,
     "chapters": [
@@ -4286,5 +5411,80 @@
     "slide": "第 16 章 · 虚拟化",
     "series": "系统综合精讲",
     "sequence": 4
+  },
+  {
+    "id": "16s",
+    "duration": 57.5,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "请求权限"
+      },
+      {
+        "time": 20.333,
+        "title": "屏蔽权限"
+      },
+      {
+        "time": 37.917,
+        "title": "核对结果"
+      }
+    ],
+    "title": "新文件为什么没有组写权限？",
+    "topic": "文件创建掩码",
+    "number": 16,
+    "question": "请求0666，掩码0027，最终权限是什么？",
+    "slide": "第 16 章 · 安全",
+    "series": "核心微课",
+    "sequence": 46
+  },
+  {
+    "id": "16t",
+    "duration": 58.0,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "访问设备"
+      },
+      {
+        "time": 20.083,
+        "title": "退出处理"
+      },
+      {
+        "time": 39.833,
+        "title": "返回数据"
+      }
+    ],
+    "title": "虚拟机读设备，为什么要退出客体？",
+    "topic": "虚拟机退出与设备模拟",
+    "number": 16,
+    "question": "这次退出要模拟设备，客体是不是已经关机？",
+    "slide": "第 16 章 · 虚拟化",
+    "series": "核心微课",
+    "sequence": 47
+  },
+  {
+    "id": "16u",
+    "duration": 51.5,
+    "chapters": [
+      {
+        "time": 0.0,
+        "title": "创建进程"
+      },
+      {
+        "time": 17.667,
+        "title": "分层编号"
+      },
+      {
+        "time": 33.667,
+        "title": "对照观察"
+      }
+    ],
+    "title": "容器里的一号进程，在宿主机也是一号吗？",
+    "topic": "进程号命名空间",
+    "number": 16,
+    "question": "宿主机看到 4200，容器内看到 1，这一定是两个进程吗？",
+    "slide": "第 16 章 · 虚拟化",
+    "series": "核心微课",
+    "sequence": 48
   }
 ]

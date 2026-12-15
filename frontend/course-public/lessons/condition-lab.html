@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>通知之后，谁拿到数据？ · 条件变量实验</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142f47;--teal:#006958;--line:#cbdbe1;--red:#ac3b22}
+body{margin:0;background:#eef4f6;color:var(--ink);font:17px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1210px;width:95%;margin:18px auto 34px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,2.7vw,33px)}
+h2{font-size:19px}
+header,nav,.bar,.controls,.ask,.message,.prompt,.thread,.ticket,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.bar,.legend{justify-content:space-between}
+header p,details,.legend span{color:#50677c}
+button{color:inherit;cursor:pointer;background:white;border:1px solid #b4c9d1;padding:8px 15px;font:inherit;font-weight:600;border-radius:8px}
+button:hover:enabled{background:#e0f4ef;border-color:var(--teal)}
+button:disabled{color:#627285;background:#eff3f5;border-color:transparent;cursor:default}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #d5800a;outline-offset:3px}
+nav{margin:12px 0;border-bottom:1px solid #bacfd9}
+nav button{padding:9px 17px;border-radius:0;border:none;border-bottom:4px solid transparent;background:none}
+nav button[aria-pressed=true]{color:var(--teal);border-bottom-color:currentColor}
+.bar{margin-bottom:12px}
+#variants{display:flex;gap:6px}
+#variants button{padding:6px 12px}
+#variants [aria-pressed=true],#next:enabled{background:var(--ink);color:white;border-color:var(--ink)}
+.board{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.stage{background:#112f46;color:#f2f8fc;display:grid;grid-template-columns:24% 23% 1fr;align-items:stretch;padding:18px 0}
+.station{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}
+.station+.station,.queues{border-left:1px solid #436174}
+.station h2,.queues h2{font-size:17px;font-weight:500;color:#d3e7f3}
+.box{height:62px;display:grid;place-items:center}
+svg{width:68px;height:62px;overflow:visible}
+#shackle{transition:transform .3s;transform-origin:19px 29px}
+.free #shackle{transform:rotate(-30deg)}
+#pad{fill:#ffd38c}
+.free #pad{fill:#8adccb}
+#bin{display:grid;place-items:center;width:106px;height:60px;border:2px dashed #8dabbf;background:#1a405a;border-radius:8px;color:#d6e8f1}
+#packet{position:relative;display:grid;place-items:center;width:82px;height:46px;border-top:6px solid #ffe2a6;border-radius:4px;background:#ffc16e;color:#493015;font-weight:700;box-shadow:0 3px #a86730}
+#packet:before{content:'';position:absolute;background:#ffe2a6;top:0;width:12px;height:7px}
+.station b{font-size:19px}
+.queues{padding:0 24px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.q{display:flex;align-items:center;gap:12px}
+.q[hidden],.prompt[hidden],.thread[hidden]{display:none}
+.q h2{min-width:86px}
+.track{display:flex;flex:1;flex-wrap:wrap;gap:8px;align-items:center;min-height:40px;border-radius:6px;padding:4px 9px;background:#203f55;color:#c1d6e2;font-size:16px}
+.ticket{font-size:15px;color:#fff;gap:4px}
+.a{--color:#006857;--light:#c1f0e3}
+.b{--color:#574498;--light:#e3dcff}
+.c{--color:#894310;--light:#ffdfae}
+.badge{display:inline-grid;place-items:center;border-radius:50%;width:31px;height:31px;background:var(--light);color:var(--color);font-size:17px;font-weight:750}
+.ticket .badge{height:27px;width:27px;font-size:16px}
+.actor{display:grid;grid-template-columns:24% 22% 1fr 21%;align-items:center;gap:4px;border-bottom:1px solid #d9e5e9;padding:9px 22px}
+.actor:last-child{border-bottom:none}
+.thread{font-weight:600;flex-wrap:nowrap}
+.actor small{font-size:16px;color:#51667b}
+.actor button{background:var(--color);color:white;border-color:transparent;padding:6px 8px}
+.actor button:disabled{background:#eff3f5;color:#5d7384}
+.actor button:hover:enabled{background:var(--color);filter:brightness(1.16)}
+.actor.active{box-shadow:inset 5px 0 var(--color)}
+.actor.active strong{color:var(--color)}
+.message{padding:10px 15px;margin:12px 0;border-left:5px solid var(--teal);background:white;border-radius:6px;min-height:72px}
+#step{color:var(--teal);white-space:nowrap}
+.message.warn{border-color:var(--red)}
+.warn #step{color:var(--red)}
+#note{flex:1;min-width:57%;font-size:18px}
+#compare,#predict{color:var(--teal)}
+.controls{justify-content:center}
+#play{min-width:116px}
+.trace{margin-top:12px;background:white;padding:11px 18px 14px;border-radius:10px;border:1px solid var(--line)}
+.legend{margin-bottom:9px}
+.legend span{font-size:15px}
+#history{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.event{display:grid;grid-template-rows:auto auto;gap:3px;border-top:4px solid var(--color,#cddde4);background:#f4f7f9;color:var(--color,#728895);padding:5px 8px;font-size:16px;border-radius:4px}
+.event b{font-size:15px}
+.event.current{background:var(--light)}
+button.event{border-width:4px 0 0;text-align:left;font-weight:500;line-height:1.5}
+button.event:enabled:hover{background:var(--light);border-color:var(--color)}
+.prompt{margin:10px 0;background:#fff6d9;padding:12px 16px;border-radius:9px;color:#573b13}
+.prompt p{flex-basis:100%}
+.ask button{font-size:16px;padding:6px 10px}
+.ask [aria-pressed=true]{border-color:#ae7a1d;background:#ffe2ae}
+details{margin-top:14px}
+details p{margin:7px 0}
+summary{cursor:pointer;font-weight:600}
+a{color:#075b93}
+@media(prefers-reduced-motion:no-preference){
+ .arrive{animation:arrive .42s ease-out}
+ .ticket{animation:pop .34s ease-out}
+ @keyframes arrive{from{opacity:.1;transform:translate(-22px,-7px)}}
+ @keyframes pop{from{opacity:.3;transform:translateX(-8px)}}
+}
+@media(prefers-reduced-motion:reduce){#shackle{transition:none}}
+@media(max-width:940px){
+ .actor{padding:8px 11px;grid-template-columns:23% 22% 1fr 22%}
+ .queues{padding:0 15px}
+ #history{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .event:nth-child(-n+2){display:none}
+}
+@media(max-width:720px){
+ main{margin:10px auto 28px}
+ header{gap:3px}
+ header p,.bar,.legend span{font-size:14px}
+ nav{margin:6px 0;gap:8px}
+ nav button{padding:6px 4px}
+ button,#variants button{font-size:15px;padding:7px}
+ .bar{gap:7px;margin-bottom:8px}
+ .stage{grid-template-columns:1fr 1fr;padding:9px 0;gap:7px 0}
+ .station{gap:2px}
+ .station h2,.queues h2,.station b{font-size:15px}
+ .box,svg{height:48px}
+ #bin{height:48px;width:88px}
+ #packet{font-size:15px;height:36px;width:70px}
+ .queues{grid-column:1/3;border:none;gap:4px;padding:0 10px}
+ .q{gap:4px}
+ .q h2{min-width:73px}
+ .track{min-height:32px;font-size:14px;padding:2px 5px;gap:5px}
+ .ticket,.ticket .badge{font-size:14px}
+ .ticket .badge{width:23px;height:23px}
+ .actor{grid-template-columns:30% 1fr 32%;font-size:14px;padding:7px 8px;gap:2px}
+ .thread{gap:4px}
+ .badge{width:23px;height:23px;font-size:14px}
+ .actor small{font-size:13px;grid-row:2;grid-column:1/3}
+ .actor button{padding:7px 3px;grid-column:3;grid-row:1/3;font-size:14px}
+ .message{margin:8px 0;padding:8px;font-size:15px;gap:6px}
+ #note{font-size:15px}
+ .controls{gap:5px}
+ .controls button{padding:7px 6px;font-size:14px}
+ #play{min-width:0}
+ .trace{padding:8px;margin-top:8px}
+ .legend{gap:2px;margin-bottom:6px}
+ h2{font-size:16px}
+ #history{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+ .event:nth-child(-n+4){display:none}
+ .event,.event b{font-size:13px}
+ .event,button.event{padding:5px 2px;text-align:center}
+ details,.prompt{font-size:15px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1>通知之后，谁拿到数据？</h1><p>第 7 章　条件变量与竞争唤醒</p></header>
+<nav aria-label="调度场景">
+<button data-id="07c">被唤醒后数据没了</button><button data-id="07r">通知叫错了人</button>
+</nav>
+<div class="bar"><p id="task"></p><div id="variants"><button></button> <button></button></div></div>
+<div class="board">
+<section class="stage" aria-label="同步状态">
+<div class="station"><h2>互斥锁</h2>
+<div class="box">
+<svg id="lock" viewBox="0 0 68 62" aria-hidden="true">
+<path id="shackle" d="M19 31V20a15 15 0 0 1 30 0v11" fill="none" stroke="#d5e7ec" stroke-width="7"/>
+<rect id="pad" x="10" y="26" width="48" height="34" rx="6"/>
+<path d="M34 40v8" stroke="#14354c" stroke-width="5" stroke-linecap="round"/><circle cx="34" cy="39" r="5" fill="#14354c"/>
+</svg>
+</div><b id="holder"></b></div>
+<div class="station"><h2>单槽缓冲区</h2><div class="box"><div id="bin"></div></div><b id="used"></b></div>
+<div class="queues">
+<div class="q"><h2 id="queueName"></h2><div class="track" id="readers"></div></div>
+<div class="q" id="producerQueue"><h2>等待非满</h2><div class="track" id="writers"></div></div>
+<div class="q"><h2>已通知</h2><div class="track" id="awoken"></div></div>
+</div>
+</section>
+<section id="actors" aria-label="选择下一个执行的线程"></section>
+</div>
+<section class="prompt" hidden>
+<p id="question"></p><div class="ask" id="options"></div><p id="feedback" role="status"></p>
+</section>
+<div class="message" role="status"><b id="step"></b><p id="note"></p><button id="compare" hidden></button></div>
+<div class="controls"><button id="reset">重置</button><button id="back">上一步</button><button id="next">下一步</button><button id="play">自动演示</button><button id="predict" title="从起点跳到示范中的关键时刻">定格预测</button></div>
+<section class="trace"><div class="legend"><h2>执行顺序</h2><span>点记录回到这一步之前</span></div><div id="history"></div></section>
+<details><summary>为什么要循环检查？为什么要分开等待？</summary>
+<p><b>同一把锁。</b> 三个线程都持锁检查和修改槽位。条件等待把入队和释放互斥锁合成一步，其他也先拿这把锁的线程无法插入两者之间。收到通知的线程仍要和其他线程竞争，重新持锁后等待调用才返回。</p>
+<p><b>循环检查。</b> 甲等待的是“槽里有数据”。丙通知甲后，乙仍可能先取走数据。用 while 在锁内重检，甲会在空槽上继续等待。用 if 只检查一次时，实验会停在错误的取出操作之前。</p>
+<p><b>分开等待。</b> 消费者等非空，生产者等非满。本实验中每次只通知一人。若共用一个条件变量，取走数据后可能叫醒另一名消费者。把两类等待者分开，取走数据后通知非满，放入数据后通知非空。</p>
+<p><b>模型范围。</b> 第一组甲乙各取一份，第二组各取两份，丙生产等量数据。每次选择目标队列中最早等待的人，示范一种可能的调度。实际接口不保证按此顺序唤醒。本实验忽略超时、取消和虚假唤醒。真实程序即使没有别的消费者，也应在返回后重新检查条件。</p>
+<p>延伸阅读　<a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf" target="_blank" rel="noopener">OSTEP 第 30 章 · 条件变量</a>　<a href="https://man7.org/linux/man-pages/man3/pthread_cond_wait.3p.html" target="_blank" rel="noopener">POSIX 条件等待语义</a></p>
+</details>
+</main>
+<script>
+'use strict'
+const el=id=>document.getElementById(id)
+const names=['甲','乙','丙']
+const colors=['a','b','c']
+const scenes={
+ '07c':{
+   variants:['if 只检查一次','while 循环检查'],
+   task:'如果丙通知甲后，乙先拿到了锁，甲还能取到数据吗？',
+   schedule:[0,2,1,0,2,0],quota:1,freeze:14,
+   question:'甲刚从等待调用返回。乙已经取走第 1 份数据，这时甲应该怎么做？',
+   choices:['直接取出数据','持锁重新检查','拿着锁等丙生产'],answer:1,
+   explanation:'通知没有为甲保留数据。槽空时，甲应再次等待并释放锁。'
+ },
+ '07r':{
+   variants:['共用一个队列','分开两个队列'],
+   task:'消费者和生产者都在等待。取走数据后，通知能叫醒需要空位的人吗？',
+   schedule:[0,1,2,2,0,1,0],splitSchedule:[0,1,2,2,0,2,1,2,0,2,1],quota:2,freeze:17,
+   choices:['消费者乙','生产者丙','乙和丙同时醒来'],
+   hints:['共用队列里，乙排在丙前面。此时乙醒了也没有数据可取。','甲取走了数据，只通知等待非满的丙。乙继续等待非空。']
+ }
+}
+let scene,variant,s,timer
+const past=[]
+const actors=[]
+const config=()=>scenes[scene]
+const single=()=>scene==='07r'&&variant===0
+const once=()=>scene==='07c'&&variant===0
+const quota=i=>config().quota*(i===2?2:1)
+const satisfied=i=>i===2?s.slot===0:s.slot!==0
+const pending=i=>i===2?'非满':'非空'
+const done=()=>s.pc.every(op=>op==='done')
+const sleeping=()=>s.queue.length>0&&s.pc.every(op=>op==='done'||op==='sleep')
+const ended=()=>done()||sleeping()||!!s.error
+const canRun=i=>!ended() && (s.owner===i || (s.owner===null&&['lock','resume'].includes(s.pc[i])))
+// All waiters share the mutex. Queue order selects a single possible signal recipient.
+const target=i=>s.queue.find(j=>single()||(i===2)!==(j===2))
+function start(id,v=0){
+ stop()
+ scene=id
+ variant=v
+ s={pc:['lock','lock','lock'],counts:[0,0,0],owner:null,queue:[],slot:0,turn:0,error:false,
+    note:'点「下一步」跟随微课，或点线程按钮选择执行顺序。「定格预测」可直接跳到关键一步。'}
+ past.length=0
+ el('task').textContent=config().task
+ document.querySelectorAll('nav button').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.id===id))
+ Array.from(el('variants').children).forEach((btn,i)=>{
+   btn.textContent=config().variants[i]
+   btn.setAttribute('aria-pressed',i===variant)
+ })
+ el('queueName').textContent=single()?'共用队列':'等待非空'
+ el('producerQueue').hidden=single()
+ render()
+}
+function perform(i){
+ const who=names[i],prod=i===2
+ const result=(action,note)=>({i,action,note:who+' · '+note})
+ switch(s.pc[i]){
+ case 'lock':
+   s.turn++
+   s.owner=i
+   s.pc[i]='check'
+   return result('拿锁','取得互斥锁，准备检查槽位。')
+ case 'check':
+   if(satisfied(i)){
+     s.pc[i]='transfer'
+     return result('条件成立',prod?'槽里有空位，可以放入数据。':'槽里有第 '+s.slot+' 份数据，可以取出。')
+   }
+   s.pc[i]='wait'
+   return result('条件不满足',(prod?'槽满':'槽空')+'，仍持有锁。下一步调用条件等待。')
+ case 'wait':
+   s.owner=null
+   s.pc[i]='sleep'
+   s.queue.push(i)
+   return result('等待并放锁','进入'+(single()?'共用':'等待'+pending(i))+'队列，同时释放互斥锁。')
+ case 'resume':
+   s.turn++
+   s.owner=i
+   s.pc[i]=once()?'transfer':'check'
+   return result('重新拿锁','重新获得互斥锁，等待调用返回。'+(once()?'if 会跳过检查。':'while 会再检查一次。'))
+ case 'transfer':{
+   if(!satisfied(i)){
+     s.error=true
+     return result('拦截空取','槽已经空了，if 却要直接取数据。已停在错误操作前，槽位和计数保持原样。')
+   }
+   s.counts[i]++
+   const n=prod?s.counts[i]:s.slot
+   s.slot=prod?n:0
+   s.pc[i]='signal'
+   const act=prod?'放入':'取走'
+   return result(act+'第 '+n+' 份',act+'第 '+n+' 份数据。仍持有锁，尚未发出通知。')
+ }
+ case 'signal':{
+   const j=target(i)
+   s.pc[i]='unlock'
+   if(j===undefined)return result('无人可唤醒','目标队列没有等待者。这次通知不会积攒到下一次等待。')
+   s.queue.splice(s.queue.indexOf(j),1)
+   s.pc[j]='resume'
+   return result('通知'+names[j],'通知'+names[j]+'，锁仍在'+who+'手里。'+names[j]+'离开条件队列，尚未从等待调用返回。')
+ }
+ case 'unlock':
+   s.owner=null
+   s.pc[i]=s.counts[i]===quota(i)?'done':'lock'
+   return result('放锁','释放互斥锁。'+(s.pc.includes('resume')?'已通知的线程可以重新竞争这把锁。':''))
+ default: throw new Error('该线程不能执行')
+ }
+}
+function move(i,paint=true){
+ if(!canRun(i))return
+ const before=structuredClone(s)
+ const event=perform(i)
+ past.push({before,event})
+ s.note=event.note
+ if(ended())stop()
+ if(paint)render()
+}
+function next(paint=true){
+ if(ended())return
+ const plan=variant && config().splitSchedule || config().schedule
+ const preferred=plan[s.turn]
+ const options=[s.owner,preferred,s.pc.indexOf('resume'),2,0,1]
+ move(options.find(i=>Number.isInteger(i)&&i>=0&&canRun(i)),paint)
+}
+function stop(){
+ clearInterval(timer)
+ timer=null
+ el('play').textContent='自动演示'
+}
+function rewind(index){
+ stop()
+ if(!past[index])return
+ s=past[index].before
+ past.length=index
+ render()
+}
+function jump(v,ask){
+ start(scene,v)
+ for(let n=0;n<config().freeze;n++)next(false)
+ render()
+ if(!ask)return
+ const cfg=config()
+ el('question').textContent=cfg.question||'甲取走数据后，按当前队列和通知规则，哪位等待者将收到通知？'
+ el('feedback').textContent=''
+ el('options').replaceChildren(...cfg.choices.map((text,i)=>{
+   const btn=document.createElement('button')
+   btn.textContent=text
+   btn.onclick=()=>{
+     for(const other of el('options').children)other.setAttribute('aria-pressed',btn===other)
+     el('feedback').textContent=(i===(cfg.answer??variant)?'判断正确。':'再看一下槽位和等待队列。')+
+       (cfg.explanation||cfg.hints[variant])+' 点「下一步」验证。'
+   }
+   return btn
+ }))
+ const card=document.querySelector('.prompt')
+ card.hidden=false
+ card.scrollIntoView({block:'nearest'})
+}
+function describe(i){
+ const prod=i===2,op=s.pc[i]
+ const label={lock:'拿锁',check:'检查槽位',wait:'等待并放锁',sleep:'等待中',resume:'重新拿锁',
+  transfer:prod?'放入数据':'取出数据',signal:'发出通知',unlock:'释放锁',done:'完成'}[op]
+ let status='持锁'
+ if(op==='done')status='已完成'
+ else if(op==='sleep')status='等'+pending(i)
+ else if(op==='resume')status='已通知，待拿锁'
+ else if(op==='lock')status=s.owner===null?'就绪':'锁被占用'
+ else if(s.error)status='空取风险'
+ return [status,label]
+}
+function track(id,ids,notice=false){
+ const box=el(id)
+ const key=ids.join(',')
+ if(box.dataset.ids===key)return
+ box.dataset.ids=key
+ if(!ids.length){box.textContent='无人';return}
+ box.replaceChildren(...ids.map(i=>{
+   const ticket=document.createElement('span')
+   ticket.className='ticket '+colors[i]
+   ticket.innerHTML='<span class="badge">'+names[i]+'</span>'+(notice?'待拿锁':'等'+pending(i))
+   return ticket
+ }))
+}
+function render(){
+ document.querySelector('.prompt').hidden=true
+ el('lock').classList.toggle('free',s.owner===null)
+ el('holder').textContent=s.owner===null?'空闲':names[s.owner]+'持有'
+ if(el('bin').dataset.slot!==String(s.slot)){
+    el('bin').dataset.slot=s.slot
+    el('bin').innerHTML=s.slot?'<span id="packet" class="arrive">第 '+s.slot+' 份</span>':'空'
+ }
+ el('used').textContent=s.slot?'已占 1 / 1':'已占 0 / 1'
+ track('readers',s.queue.filter(i=>single()||i!==2))
+ track('writers',s.queue.filter(i=>i===2))
+ track('awoken',[0,1,2].filter(i=>s.pc[i]==='resume'),true)
+ actors.forEach((row,i)=>{
+   const [status,label]=describe(i)
+   row.classList.toggle('active',s.owner===i)
+   row.querySelector('strong').textContent=status
+   row.querySelector('small').textContent=(i===2?'已放入 ':'已取走 ')+s.counts[i]+' / '+quota(i)+' 份'
+   const btn=row.querySelector('button')
+   btn.disabled=!canRun(i)
+   btn.textContent=label
+   btn.setAttribute('aria-label',names[i]+' '+label)
+ })
+ el('step').textContent='第 '+past.length+' 步'
+ const waiting=s.queue.map(i=>names[i]).join('、')
+ el('note').textContent=s.note+(sleeping()?' '+waiting+'在等通知，互斥锁空闲，却没人能再发通知。':
+    done()?' 所有数据都已取完。'+(variant===0?'这次能完成，换一种顺序会怎样？试试定格预测。':''):'')
+ document.querySelector('.message').classList.toggle('warn',s.error||sleeping())
+ el('back').disabled=!past.length
+ el('next').disabled=el('play').disabled=ended()
+ el('compare').hidden=!ended()&&past.length!==config().freeze
+ el('compare').textContent='示范对照 · '+config().variants[1-variant]
+ el('compare').title='按另一种写法重放示范，停在关键操作之前'
+ el('history').replaceChildren(...Array.from({length:8},(_,k)=>{
+   const index=k+past.length-8
+   const entry=past[index]?.event
+   const node=document.createElement(entry?'button':'div')
+   node.className='event'
+   if(entry){
+     node.classList.add(colors[entry.i])
+     node.setAttribute('aria-label','回到第 '+(index+1)+' 步之前，'+names[entry.i]+entry.action)
+     node.onclick=()=>rewind(index)
+     if(k===7)node.classList.add('current')
+     node.innerHTML='<b>'+(index+1)+' · '+names[entry.i]+'</b><span>'+entry.action+'</span>'
+   }else node.textContent='—'
+   return node
+ }))
+}
+names.forEach((name,i)=>{
+ const row=document.createElement('div')
+ row.className='actor '+colors[i]
+ row.innerHTML='<span class="thread"><span class="badge">'+name+'</span>'+(i===2?'生产者':'消费者')+'</span>'+
+  '<strong></strong><small></small><button></button>'
+ row.querySelector('button').onclick=()=>{stop();move(i)}
+ actors.push(row)
+ el('actors').appendChild(row)
+})
+document.querySelectorAll('nav button').forEach(btn=>btn.onclick=()=>start(btn.dataset.id))
+Array.from(el('variants').children).forEach((btn,v)=>btn.onclick=()=>start(scene,v))
+el('reset').onclick=()=>start(scene,variant)
+el('play').onclick=()=>{
+ if(timer){stop();return}
+ timer=setInterval(()=>next(),2100)
+ el('play').textContent='暂停演示'
+ next()
+}
+el('next').onclick=()=>{stop();next()}
+el('back').onclick=()=>rewind(past.length-1)
+el('predict').onclick=()=>jump(variant,true)
+el('compare').onclick=()=>jump(1-variant,false)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+start(location.hash==='#07r'?'07r':'07c')
+</script>
+</body>
+</html>

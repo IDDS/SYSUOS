@@ -80,6 +80,7 @@ def render(key,item):
     out.with_suffix(".vtt").write_text("\n".join(captions))
     from focus import POSTERS
     poster_step=item["example"]["pauseStep"]-1 if "columns" in item else POSTERS.get(key,5 if key[-1] in "fghijklmno" else 0)
+    if key.endswith(("s","t","u")):poster_step=2
     frame(key,item,poster_step,1,0,True).resize((800,450),Image.Resampling.LANCZOS).save(out.with_suffix(".webp"),quality=91)
     command=["ffmpeg","-v","error","-nostdin","-y","-f","rawvideo","-pix_fmt","rgb24","-s","1600x900","-r",str(FPS),
              "-i","pipe:0","-i",key+".wav","-vf","scale=1280:720:flags=bicubic","-pix_fmt","yuv420p",

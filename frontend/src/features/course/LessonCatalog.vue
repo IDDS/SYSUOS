@@ -9,13 +9,14 @@ const query=shallowRef('')
 const keyword=computed(()=>query.value.trim().toLowerCase())
 const detailCount=lessons.filter(v=>v.focus).length
 const quizCount=lessons.filter(v=>v.quiz).length
-const series=['系统启动','信号量与 PV',...supplements.map(s=>s.name)].map(name=>({
+const series=['系统启动','信号量与 PV','核心微课',...supplements.map(s=>s.name)].map(name=>({
   name,videos:lessons.filter(v=>v.series===name).sort((a,b)=>a.sequence!-b.sequence!)
 }))
 const courseSeries=computed(()=>{
   const term=keyword.value.replace(/[ /]/g,'')
   if(['boot','系统启动','启动专题'].includes(term))return series[0]
   if(['pv','信号量与pv','pv操作'].includes(term))return series[1]
+  if(['核心微课','core'].includes(term))return series[2]
   const alias=term==='存储与io精讲'||term==='输入输出精讲'?'存储精讲':term==='filesystem'?'文件系统精讲':term
   const deck=supplements.find(s=>[s.name,s.title,s.file].includes(alias))
   return series.find(s=>s.name===deck?.name)

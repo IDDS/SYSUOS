@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>谁能再走一步？ · 信号量与环形缓冲区</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6fa;color:#132e47;font:17px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(1210px,95%);margin:24px auto}
+button{color:inherit;font:inherit;font-weight:600;background:white;border:1px solid #c2cfde;border-radius:9px;padding:8px 16px;cursor:pointer}
+button:hover:enabled{border-color:#355880;background:#ebf3ff}
+button:focus-visible,summary:focus-visible{outline:3px solid #ef9f29;outline-offset:3px}
+button:disabled{opacity:.54;cursor:default}
+header,nav,.controls,.toolbar,.row,.caption,.labels{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.toolbar,.row{justify-content:space-between}
+h1,h2,p{margin:0}
+h1{font-size:clamp(25px,2.6vw,35px);letter-spacing:.02em}
+header p,details{color:#506379}
+nav{gap:0;border-bottom:1px solid #bdcfdf;margin:16px 0}
+nav button{background:none;border:0;border-bottom:4px solid transparent;border-radius:0;padding:9px 20px}
+nav button[aria-pressed=true]{border-bottom-color:#08796b;color:#07675e}
+#variant{display:flex;gap:6px}
+#variant button{padding:6px 13px}
+button[aria-pressed=true]:not(nav button),#next,#next:hover{background:#132e47;color:white;border-color:#132e47}
+.toolbar{margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1.4fr 1fr;border:1px solid #ccd8e4;border-radius:16px;overflow:hidden;background:white}
+.lane{display:flex;flex-direction:column;padding:22px;--ink:#08796b;--pale:#def6f0;min-width:0}
+#right{--ink:#6446b0;--pale:#f0ebff}
+h2{font-size:21px;color:var(--ink)}
+.status{font-weight:600;font-size:16px;color:var(--ink)}
+.status.blocked{color:#aa3418}
+ol{list-style:none;padding:0;margin:14px 0;counter-reset:step}
+li{counter-increment:step;display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:6px;font-weight:500}
+li:before{content:counter(step);font:15px ui-monospace,monospace;text-align:center;width:21px}
+li.done{color:#637583}
+li.done:before{content:"✓";color:var(--ink)}
+li.current{background:var(--pale);color:var(--ink);font-weight:bold}
+li.current:before{content:"▶";font-size:12px}
+li.wait{color:#a93210;background:#ffebdf}
+li.wait:before{content:"Ⅱ"}
+.lane button{background:var(--ink);color:white;border-color:transparent;width:100%;margin-top:auto}
+.lane button:hover:enabled{background:var(--ink);filter:brightness(1.12)}
+.held{color:var(--ink);font-size:16px;margin-bottom:12px}
+.stage{background:#132e47;color:white;text-align:center;display:flex;flex-direction:column;justify-content:center;padding:20px 14px;gap:12px}
+.meters{display:flex;justify-content:space-around}
+.meters div{flex:1;line-height:1.45}
+.meters div+div{border-left:1px solid #486077}
+.meters b{display:block;font-size:30px;font-variant-numeric:tabular-nums}
+.meters span,.stage p{color:#d6e6f7;font-size:16px}
+#belt{display:flex;gap:12px;justify-content:center;align-items:stretch;position:relative;padding:4px 0}
+#belt:before{content:"";position:absolute;top:50%;height:12px;left:1%;right:1%;background:repeating-linear-gradient(120deg,#486077 0 8px,transparent 8px 15px)}
+.slot{position:relative;min-width:34%;display:grid;justify-items:center;gap:6px}
+.bin{display:grid;place-items:center;width:100%;min-width:108px;height:96px;border:2px dashed #90abc4;background:#203e59;color:#bdd1e4;border-radius:10px}
+.box{position:relative;display:grid;place-items:center;width:76px;height:68px;background:#f6c274;color:#453011;border-radius:4px;border-top:8px solid #ffe1ab;box-shadow:0 5px 0 #bd823d;font-size:23px;font-weight:bold}
+.box:before{content:"";position:absolute;background:#ffe1ab;width:16px;height:12px;top:0}
+.slot small{font-size:16px;min-height:26px;color:#b2f1e8}
+#balance{font-size:17px;border-top:1px solid #49637c;padding-top:10px}
+#owner{color:#f9d999;min-height:26px}
+#balance strong{color:white}
+@media(prefers-reduced-motion:no-preference){
+ .flash{animation:pulse .52s ease-out}
+ .enter{animation:place .44s ease-out}
+ @keyframes pulse{from{color:#ffc567;transform:translateY(-5px)}}
+ @keyframes place{from{opacity:.35;transform:translate(-25px,-12px) rotate(-6deg)}}
+}
+.caption{background:white;padding:16px 20px;margin:12px 0;border-left:5px solid #08796b;border-radius:5px;flex-wrap:nowrap;min-height:96px;font-size:18px}
+.caption b{white-space:nowrap;color:#08796b}
+.caption.warn{border-color:#b43b16}
+.warn b{color:#a43210}
+#note{flex:1}
+#compare{color:#07675e}
+.controls{justify-content:center}
+#play{min-width:119px}
+#predict{color:#07675e}
+details{margin-top:16px;padding-top:10px;border-top:1px solid #c9d5e2}
+summary{font-weight:600;cursor:pointer}
+details p{margin:.45em 0}
+a{color:#075b93}
+@media(max-width:960px){
+ .grid{grid-template-columns:1fr 1.25fr 1fr}
+ .lane,.stage{padding:14px 10px}
+ li{padding:6px 2px;gap:3px}
+ .bin{min-width:90px}
+ .held,.status{font-size:14px}
+}
+@media(max-width:775px){
+ main{margin:10px auto}
+ .grid{grid-template-columns:1fr 1fr}
+ .stage{grid-column:1/3;grid-row:1;gap:4px;padding:9px}
+ #right{border-left:1px solid #d5dfeb}
+ .meters{max-width:440px;width:100%;margin:auto}
+ .meters b{display:inline;font-size:21px;margin-left:8px}
+ .slot{min-width:28%;gap:2px}
+ #belt{padding:0}
+ .bin{height:62px}
+ .box{height:43px;width:57px;font-size:16px;border-top-width:4px;box-shadow:0 3px 0 #bd823d}
+ .box:before{height:6px}
+ #balance,.stage p,.slot small,.meters span{font-size:14px;padding-top:0;min-height:0}
+ .caption{font-size:16px;padding:10px;flex-wrap:wrap;gap:4px;min-height:80px}
+ #note{flex-basis:78%}
+ nav{margin:8px 0;justify-content:space-between}
+ nav button{padding:6px 2px}
+ .toolbar{margin-bottom:8px;gap:5px}
+ button,#variant button{font-size:15px;padding:7px}
+ ol{margin:6px 0}
+ li{font-size:15px;padding:3px 0;line-height:1.55}
+ li:before{width:16px;font-size:13px}
+ h2{font-size:17px}
+ .lane{padding:9px 6px}
+ .held{margin-bottom:6px}
+ header p,#task{font-size:15px}
+ .controls{gap:5px}
+ .controls button{padding:8px 6px;font-size:14px}
+ #play{min-width:auto}
+}
+</style>
+<main>
+<header><h1>谁能再走一步？</h1><p>第 7 章　信号量与环形缓冲区</p></header>
+<nav aria-label="实验场景">
+<button data-id="07i">满槽与死锁</button>
+<button data-id="07j">双写入竞争</button>
+<button data-id="07p">许可去哪了</button>
+</nav>
+<div class="toolbar"><p id="task"></p><div id="variant" aria-label="对照条件"></div></div>
+<div class="grid">
+<section class="lane" id="left"><div class="row"><h2></h2><span class="status"></span></div><ol></ol><p class="held"></p><button id="a"></button></section>
+<section class="stage" aria-label="缓冲区与可用许可">
+<div class="meters">
+<div><span>空位 E</span><b id="E"></b></div>
+<div><span>成品 F</span><b id="F"></b></div>
+<div><span>互斥 M</span><b id="M"></b></div>
+</div>
+<p id="owner"></p>
+<div id="belt"></div>
+<p id="balance"></p>
+</section>
+<section class="lane" id="right"><div class="row"><h2></h2><span class="status"></span></div><ol></ol><p class="held"></p><button id="b"></button></section>
+</div>
+<div class="caption" role="status"><b id="count"></b><p id="note"></p><button hidden id="compare">对照重试</button></div>
+<div class="controls"><button id="reset">重置</button><button id="undo">上一步</button><button id="next">下一步</button><button id="play">自动演示</button><button id="predict" title="从初始状态沿示范顺序跳到关键步骤">定格预测</button></div>
+<details><summary>怎样读这张图？</summary>
+<p>每一行是本模型的一个调度步骤。点左、右线程按钮可自行安排执行顺序。点「下一步」沿示范顺序走，遇到已经阻塞的线程会跳过。高亮行表示将要执行或正在等待的操作。</p>
+<p>P 申请一份许可。没有许可时，线程会阻塞，仍保留已取得的其他许可。V 归还或发布一份许可。本实验采用直接移交模型，若有等待者，这份许可会分配给它，等待者回到就绪状态，实际执行还要等调度。</p>
+<p>E 和 F 只统计可用许可。从取得容量许可到发布另一种许可，一个线程始终占一份预留。互斥信号量 M 单独统计，保护共享槽和指针。指针每次前进一格，到末尾后回到槽 0。</p>
+<p>点「定格预测」会从初态按示范顺序跳到关键一步之前。先预测下一步会改变哪些值，点「下一步」验证。点「上一步」可回到之前的状态，改选另一个线程。</p>
+<p>每个线程只做一轮。双写入实验把读取写指针与写入数据分成两步，用顺序一致的交错展示丢失更新。真实程序必须正确同步共享访问。</p>
+<p>延伸阅读　<a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-sema.pdf" target="_blank" rel="noopener">OSTEP 第 31 章 · 信号量（图 31.10–31.12）</a></p>
+</details>
+</main>
+<script>
+'use strict'
+const byId=id=>document.getElementById(id)
+const scenes={
+  '07i':{task:'槽里已有甲。生产者要放乙，消费者能取走甲吗？',
+    variants:['先拿互斥','先等空位'],slots:['甲'],schedule:'aabbbbbaaaa',
+    questions:[[3,'消费者已取得成品许可。接下来申请 M，能取出甲吗？'],[5,'槽已空，生产者正在等 E。消费者执行 V(E) 后，谁会就绪？可用 E 是几？']]},
+  '07j':{task:'两人各拿到一份空位许可，会写进不同的槽吗？',
+    variants:['不用互斥','保护写指针'],slots:['',''],schedule:'abababaabbbb',
+    questions:[[5,'甲已写入槽 0，乙手里记下的是哪个位置？下一步会覆盖数据吗？'],[4,'乙也有空位许可。下一步谁能读取写指针？为什么？']]},
+  '07p':{task:'槽里有一份旧数据。试着让 E 和 F 同时为零。',
+    variants:['一满一空','两槽全满'],slots:['旧',''],schedule:'abaaabbbbaaaa',
+    questions:[[6,'消费者下一步取出旧数据。实际有数据的槽会少一个，可用 E 会同步增加吗？'],[5,'消费者已取出数据并释放 M。生产者还要等哪个操作？']]}
+}
+const labels={E:'空位',F:'成品',M:'互斥'}
+const steps={PE:'P(E) 空位',PF:'P(F) 成品',PM:'P(M) 互斥',VM:'V(M) 解锁',VF:'V(F) 发成品',VE:'V(E) 发空位',peek:'读取写指针',put:'写入并推进指针',get:'取出并推进指针'}
+const lanes=[byId('left'),byId('right')]
+let scene,mode,program,names,items,state,timer
+const past=[]
+function start(id,variant=0){
+  stop()
+  scene=Object.hasOwn(scenes,id) ? id : '07i'
+  mode=variant
+  const config=scenes[scene],race=scene==='07j'
+  const slots=config.slots.slice()
+  if(scene==='07p' && mode)slots[1]='旧二'
+  const full=slots.filter(Boolean).length
+  const producer=race ? (mode ? 'PE PM peek put VM VF' : 'PE peek put VF') :
+    (scene==='07i' && !mode ? 'PM PE put VM VF' : 'PE PM put VM VF')
+  program=[producer,race ? producer : 'PF PM get VM VE'].map(s=>s.split(' '))
+  names=race ? ['生产者甲','生产者乙'] : ['生产者','消费者']
+  items=race ? ['甲','乙'] : [scene==='07i'?'乙':'新']
+  state={slots,write:full%slots.length,read:0,E:slots.length-full,F:full,M:1,
+    pc:[0,0],wait:['',''],held:['',''],target:[null,null],owner:null,lost:'',
+    note:'点「下一步」看示范，也可以点线程按钮，自己决定谁先执行。'}
+  past.length=0
+  document.querySelectorAll('nav button').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.id===scene))
+  byId('task').textContent=scene==='07p'&&mode?'两个槽都满了。生产者先等空位，谁能唤醒它？':config.task
+  const variants=byId('variant')
+  config.variants.forEach((title,i)=>{
+    const btn=variants.children[i] || variants.appendChild(document.createElement('button'))
+    btn.textContent=title
+    btn.setAttribute('aria-pressed',mode===i)
+    btn.onclick=()=>start(scene,i)
+  })
+  lanes.forEach((lane,i)=>{
+    lane.querySelector('h2').textContent=names[i]
+    lane.querySelector('ol').innerHTML=program[i].map(op=>'<li>'+steps[op]+'</li>').join('')
+  })
+  render()
+}
+const opAt=i=>program[i][state.pc[i]]
+const canRun=i=>!!opAt(i) && !state.wait[i]
+const ended=()=>!canRun(0)&&!canRun(1)
+const deadlocked=()=>ended() && state.wait.some(Boolean)
+function acquire(i,key){
+  if(key==='M')state.owner=i
+  else state.held[i]=key==='E'?'已预留空位':'已预留成品'
+  state.pc[i]++
+}
+function transfer(i,key){
+  const j=1-i
+  if(key==='M')state.owner=null
+  else state.held[i]=''
+  if(state.wait[j]===key){
+    state.wait[j]=''
+    acquire(j,key)
+    return labels[key]+'许可直接交给'+names[j]+'。它已就绪，可用 '+key+' 仍为 0。'
+  }
+  state[key]++
+  return labels[key]+'许可已发布，'+key+' 从 '+(state[key]-1)+' 增至 '+state[key]+'。'
+}
+function execute(i,op){
+  const s=state,key=op[1]
+  if(op[0]==='P'){
+    if(!s[key]){
+      s.wait[i]=key
+      return '没有可用的'+labels[key]+'许可，线程阻塞。'+(s.owner===i?'已持有的 M 仍在手中。':'')
+    }
+    s[key]--
+    acquire(i,key)
+    return '取得'+labels[key]+'许可，'+key+' 从 '+(s[key]+1)+' 降至 '+s[key]+'。'+
+      (key==='M'?'此时独占临界区。':key==='E'?'还没有写入数据。':'还没有取走数据。')
+  }
+  s.pc[i]++
+  if(op[0]==='V')return transfer(i,key)
+  if(op==='peek'){
+    s.target[i]=s.write
+    return '记住写指针的值 '+s.write+'。'+(s.target[1-i]===s.write?'两人选中了同一槽。':'写指针还没移动。')
+  }
+  if(op==='put'){
+    const k=s.target[i]??s.write
+    const old=s.slots[k]
+    s.slots[k]=items[i]
+    s.write=(k+1)%s.slots.length
+    s.held[i]='待发布成品'
+    if(old){
+      s.lost=old
+      return '沿用先前记下的位置，'+items[i]+' 覆盖了槽 '+k+' 中的 '+old+'。另一槽仍然空着。'
+    }
+    return '将'+items[i]+'写入槽 '+k+'，写指针指向 '+s.write+'。尚未执行 V(F)，F 仍为 '+s.F+'。'
+  }
+  const k=s.read,old=s.slots[k]
+  s.slots[k]=''
+  s.read=(k+1)%s.slots.length
+  s.held[i]='待归还空位'
+  return '从槽 '+k+' 取走'+old+'，读指针指向 '+s.read+'。还没执行 V(E)，E 仍为 '+s.E+'。'
+}
+function advance(i){
+  if(!canRun(i))return
+  past.push(structuredClone(state))
+  const op=opAt(i)
+  state.note=names[i]+' · '+steps[op]+'　'+execute(i,op)
+  if(ended())stop()
+  render()
+}
+function next(){
+  const turn=scenes[scene].schedule[past.length]==='b'?1:0
+  advance(canRun(turn)?turn:1-turn)
+}
+function stop(){
+  clearInterval(timer)
+  timer=null
+  byId('play').textContent='自动演示'
+}
+function render(){
+  const s=state,prev=past.at(-1),race=scene==='07j',unlocked=race&&!mode
+  lanes.forEach((lane,i)=>{
+    const op=opAt(i),waiting=s.wait[i],status=lane.querySelector('.status')
+    status.textContent=waiting?'等 '+waiting:op?'就绪':'完成'
+    status.classList.toggle('blocked',!!waiting)
+    lane.querySelectorAll('li').forEach((li,k)=>{
+      li.className=k<s.pc[i]?'done':k===s.pc[i]?'current'+(waiting?' wait':''):''
+    })
+    const held=[s.held[i],s.owner===i?'持有 M':'',op==='put'&&race?'选槽 '+s.target[i]:''].filter(Boolean)
+    lane.querySelector('.held').textContent=held.join(' · ')||'无预留'
+    const btn=lane.querySelector('button')
+    btn.disabled=!canRun(i)
+    btn.textContent=waiting?'阻塞中':op?'执行 '+steps[op].split(' ')[0]:'已完成'
+    btn.setAttribute('aria-label',names[i]+' '+btn.textContent)
+  })
+  for(const k of ['E','F','M']){
+    const meter=byId(k)
+    meter.textContent=unlocked&&k==='M'?'—':s[k]
+    meter.classList.toggle('flash',!!prev && prev[k]!==s[k])
+  }
+  byId('owner').textContent=unlocked?'写指针没有互斥保护':s.owner===null?'M 空闲':names[s.owner]+' 持有 M'
+  byId('belt').innerHTML=s.slots.map((v,k)=>{
+    const changed=prev && prev.slots[k]!==v
+    const pointers=[!race&&s.read===k?'读':'',s.write===k?'写':''].filter(Boolean)
+    return '<div class="slot">槽 '+k+'<div class="bin">'+
+      (v?'<span class="box'+(changed?' enter':'')+'">'+v+'</span>':'空')+
+      '</div><small>'+(pointers.length?'↑ '+pointers.join(' / ')+'指针':'')+'</small></div>'
+  }).join('')
+  byId('balance').innerHTML='E '+s.E+' ＋ F '+s.F+' ＋ 预留 '+s.held.filter(Boolean).length+
+    ' ＝ 容量 '+s.slots.length+'<br><strong>实际有数据的槽　'+s.slots.filter(Boolean).length+' / '+s.slots.length+'</strong>'
+  byId('count').textContent='第 '+past.length+' 步'
+  let message=s.note
+  if(deadlocked())message+=' 死锁！生产者持有 M 等空位，消费者等 M 才能取出甲。试试先等空位。'
+  else if(ended()){
+    if(s.lost)message+=' 写入丢失！F 为 2，实际只有一份数据。试试保护写指针。'
+    else if(unlocked)message+=' 这次恰好错开了。重置后让两人都先读取写指针，再写入。'
+    else if(scene==='07i'&&!mode)message+=' 这次消费者先拿到了 M。重置后让生产者先拿 M，再申请空位，比较结果。'
+    else message+=' 两个线程都完成了。此时许可数与槽的实际状态吻合。'
+  }
+  byId('note').textContent=message
+  document.querySelector('.caption').classList.toggle('warn',!!s.lost||deadlocked())
+  byId('compare').hidden=!ended()
+  byId('compare').textContent='再试「'+scenes[scene].variants[1-mode]+'」'
+  byId('undo').disabled=!past.length
+  byId('play').disabled=byId('next').disabled=ended()
+}
+byId('compare').onclick=()=>start(scene,1-mode)
+byId('predict').onclick=()=>{
+  start(scene,mode)
+  const [count,question]=scenes[scene].questions[mode]
+  for(let i=0;i<count;i++)next()
+  state.note='预测下一步　'+question
+  render()
+}
+byId('reset').onclick=()=>start(scene,mode)
+byId('undo').onclick=()=>{stop();if(past.length){state=past.pop();render()}}
+byId('next').onclick=()=>{stop();next()}
+lanes.forEach((lane,i)=>lane.querySelector('button').onclick=()=>{stop();advance(i)})
+byId('play').onclick=()=>{
+  if(timer){stop();return}
+  timer=setInterval(next,3000)
+  byId('play').textContent='暂停演示'
+  next()
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+document.querySelectorAll('nav button').forEach(btn=>btn.onclick=()=>{
+  if(location.hash==='#'+btn.dataset.id)start(btn.dataset.id)
+  else location.hash=btn.dataset.id
+})
+window.onhashchange=()=>start(location.hash.slice(1))
+start(location.hash.slice(1))
+</script>
+</html>

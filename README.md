@@ -24,6 +24,22 @@
 | --- | --- |
 | [![第 10 章微课目录示例](docs/screenshots/catalog.png)](docs/screenshots/catalog.png) | [![先进先出页面置换的贝拉迪异常示例](docs/screenshots/lecture.png)](docs/screenshots/lecture.png) |
 
+### 第 7 章 · 谁能再走一步？
+
+第 7 章的[信号量调度实验](frontend/course-public/lessons/pv-lab.html)支持手动调度、逐步回退和自动演示。打开「满槽与死锁」，点「定格预测」再走一步，观察两个线程分别在等什么。切换到「先等空位」，再看消费者发布的空位许可去了哪里。[课堂跟练](scripts/course-video/课堂跟练.md#第-7-章-信号量调度实验) · [实验截图](界面预览/信号量调度实验.jpg)
+
+### 第 7 章 · 谁先读到新版？
+
+[读者与写者实验](frontend/course-public/lessons/readers-lab.html)用一份课程笔记记录每个人读到的版本。选「写者在等待」，点「定格预测」，再展开「并排复盘」。同样让甲先读、丙请求写入、乙最后到达，比较两种规则下乙读到的版本。[课堂跟练](scripts/course-video/课堂跟练.md#第-7-章-读者与写者实验) · [实验截图](界面预览/读者与写者实验.jpg)
+
+### 第 7 章 · 通知之后，谁拿到数据？
+
+在[条件变量实验](frontend/course-public/lessons/condition-lab.html)中，先点「定格预测」，再比较 `if` 与 `while` 在同一次唤醒后的执行结果。切到「通知叫错了人」，看只通知一名等待者时，共用队列和分开排队会叫醒谁。点击执行记录可以回到该步之前，重新安排线程。[课堂跟练](scripts/course-video/课堂跟练.md#第-7-章-条件变量实验) · [共用队列截图](界面预览/条件变量实验.jpg)
+
+### 第 8 章 · 五个人，五根筷子
+
+第 8 章的[哲学家就餐实验](frontend/course-public/lessons/dining-lab.html)把每个人手中的筷号和等待关系画在同一张圆桌上。选择「都先拿左筷」，点「定格预测」，再走一步，看最后一条箭头如何闭合。换成「最多四人入场」或「先拿小号筷」，观察谁能拿到 5 号筷。[课堂跟练](scripts/course-video/课堂跟练.md#第-8-章-哲学家就餐实验) · [等待环截图](界面预览/哲学家就餐实验.jpg)
+
 ### 第 13 章 · 两个描述符会读到相同的字吗？
 
 下载并用浏览器打开[文件描述符实验](frontend/course-public/lessons/file-lab.html)。先用 `dup` 复制描述符，轮流读取两个字，再试试对同一文件分别执行两次 `open`。观察偏移量跟着哪个对象变化。
@@ -32,12 +48,14 @@
 
 ## 教学资源
 
+[核心微课 · 全 48 讲](动画微课.html#core)每章三部，均有中文旁白、字幕和定格题。第三讲另附改变条件后的课堂追问和参考答案。打开「全部微课」后选择「核心微课」，或按章节浏览。第 4 步暂停预测，接着用第 5、6 步验证。查看[分章视频目录](scripts/course-video/核心微课.md)和[分章跟练与教师答案](scripts/course-video/课堂跟练.md)。
+
 [OSTEP 分章导读](课程资料/教材/OSTEP.md) · [启动与信号量](scripts/course-video/启动与信号量.md) · [课堂跟练](scripts/course-video/课堂跟练.md) · [教学复核](scripts/course-video/教学复核.md)
 
 下载整个仓库并解压，双击根目录下的 `动画微课.html` 即可离线观看。请保留 `frontend/course-public/lessons/` 的相对位置。支持按章节筛选、关键词搜索、分段跳转和课堂预测。
 
 - 16 章中文主讲义共 18 份，按课堂放映版分页，保留图表。检索文本与公开讲义页序对应，纯图片页可能没有可检索文字。
-- 148 部动画微课共约 3 小时 35 分，配有 84 道定格题、中文字幕、[放映版 PPT](frontend/course-public/lessons/show-course.pptx) 和 [可编辑 PPT](frontend/course-public/lessons/course.pptx)。合订本共 276 页。另有[课堂图解](课件/中文修订版/课堂图解.pdf)、[技术专题与国内系统实例](课件/中文修订版/技术专题与国内系统实例.pdf)和[论文导读](课件/中文修订版/论文导读.pdf)。
+- 196 部动画微课共约 4 小时 16 分，配有 132 道定格题、中文字幕、[放映版 PPT](frontend/course-public/lessons/show-course.pptx) 和 [可编辑 PPT](frontend/course-public/lessons/course.pptx)。合订本共 276 页。另有[课堂图解](课件/中文修订版/课堂图解.pdf)、[技术专题与国内系统实例](课件/中文修订版/技术专题与国内系统实例.pdf)和[论文导读](课件/中文修订版/论文导读.pdf)。
 - [论文扩展书目](课件/中文修订版/扩展文献.csv)含 84,055 条题录。[全文入口与版本说明](课程资料/论文/来源.md)列出 893 篇论文的来源。教材、论文按原站提供的方式访问，仓库不附受限全文。
 - [内核源码与上游许可](frontend/course-public/code/NOTICE.txt) · [公开竞赛项目](frontend/src/features/course/competitions.tsv) · [知识点](frontend/src/features/course/knowledge.tsv)
 

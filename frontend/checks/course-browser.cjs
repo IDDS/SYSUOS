@@ -130,7 +130,7 @@ async function main(){
     await catalog.waitFor()
     assert.equal(await catalog.locator('select option').count(),16)
     const posters=new Set()
-    const expectedCounts=[11,7,7,8,8,7,18,9,9,9,9,9,9,9,10,9]
+    const expectedCounts=[14,10,10,11,11,10,21,12,12,12,12,12,12,12,13,12]
     const checkPosters=async(chapter)=>{
       const images=await catalog.locator('.poster img').evaluateAll(async list=>{
         await Promise.all(list.map(img=>img.decode()))
@@ -143,7 +143,7 @@ async function main(){
       await catalog.locator('select').selectOption(String(n))
       await checkPosters(n)
     }
-    assert.equal(posters.size,148)
+    assert.equal(posters.size,196)
     await catalog.locator('select').selectOption('10')
     await catalog.locator('[data-lesson="10b"]').click()
     await page.waitForFunction(()=>document.querySelector('.micro video')?.currentTime>0.1)

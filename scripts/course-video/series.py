@@ -9,6 +9,21 @@ def stories():
     for path in sorted(Path(__file__).parent.glob("part*.txt")):
         for block in path.read_text().strip().split("\n\n"):
             header, *lines = block.splitlines()
+            if header.split("|")[0].endswith(("s","t","u")):
+                key,title,topic,objects,icons,sections,prompt,a,b,correct,why=header.split("|")
+                steps=[]
+                for row in lines:
+                    diagram,caption,spoken=row.split("|")
+                    route,*values=diagram.split()
+                    assert len(values)==3 and len(spoken)<=54, (key,caption)
+                    steps.append((route,caption,spoken,values))
+                assert len(steps)==6 and len(objects.split())==len(icons.split())==len(sections.split())==3
+                assert key not in all_stories and correct in ("0","1")
+                quiz=dict(prompt=prompt,options=[a,b],correct=int(correct),explanation=why,throughStep=6)
+                all_stories[key]=dict(title=title,topic=topic,number=int(key[:2]),objects=objects.split(),
+                    icons=icons.split(),sections=sections.split(),steps=steps,question=prompt,
+                    example=dict(setup=steps[0][2],answer=why,pauseStep=4,quiz=quiz))
+                continue
             if header.split("|")[0].endswith(("p", "q", "r")):
                 key,title,topic,columns,sections,setup,question,answer = header.split("|")
                 pause,end,prompt,a,b,correct,why = lines.pop(0).split("|")

@@ -5,7 +5,8 @@ const assert=require('node:assert/strict')
 const Pptx=require('pptxgenjs')
 // The 4:3 deep dives have separate, editable teaching pages in deep-deck.cjs.
 const allVideos=require('../../frontend/src/features/course/lessons.json')
-const videos=allVideos.filter(v=>!v.series?.endsWith('精讲'))
+// Preserve the lecture page references. The core videos use the existing chapter decks.
+const videos=allVideos.filter(v=>!v.series?.endsWith('精讲') && v.series!=='核心微课')
 const extras=require('../../frontend/src/features/course/extensions.json')
 const answers=require('../../frontend/src/features/course/cases.json')
 const reading={
