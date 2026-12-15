@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文件描述符实验 · 操作系统</title>
+<style>
+:root{color-scheme:light;--ink:#103143;--sky:#8acaff;--mint:#60f3c1;--gold:#ffcf67;--violet:#d3b1ff;--green:#096d62}
+*{box-sizing:border-box}
+body{margin:0;font:18px/1.55 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC","WenQuanYi Zen Hei",sans-serif;background:#eff5f6;color:var(--ink)}
+main{max-width:1140px;margin:auto;padding:24px 26px 46px}
+header,.controls,.names,.readers,.foot,.choice{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header,.foot{justify-content:space-between}
+header strong{display:flex;align-items:center;gap:10px;font-size:19px}
+header svg{width:32px;height:32px}
+button{font:inherit;cursor:pointer;color:inherit;background:white;padding:9px 17px;border:1px solid #adc3c9;border-radius:8px;min-height:44px}
+button:hover:enabled{background:#d9efee;border-color:var(--green)}
+button:focus-visible,a:focus-visible{outline:4px solid #db9420;outline-offset:3px}
+button:disabled{opacity:.48;cursor:default}
+header button{font-size:16px;padding:5px 13px;background:transparent}
+h1{text-wrap:balance;font-size:clamp(26px,3.1vw,39px);letter-spacing:.02em;line-height:1.35;margin:19px 0 8px}
+p{margin:0}
+#hint{color:#335b69;min-height:1.6em}
+.choice{margin:18px 0 14px;gap:7px}
+.choice button{font-weight:600}
+.choice [aria-pressed=true],.choice [aria-pressed=true]:hover:enabled,.primary{color:white;background:var(--green);border-color:var(--green)}
+.choice span{color:#476671;font-size:15px;margin-left:7px}
+.board{background:#102e40 radial-gradient(#1d4052 1px,transparent 1px) 0 0/20px 20px;padding:20px 5% 16px;border-radius:18px 18px 0 0;color:white}
+.graph{display:grid;grid-template-columns:18fr 12fr 30fr 12fr 28fr;grid-template-rows:auto 68px 68px;align-items:center;text-align:center}
+.head{font-size:18px;color:#c2d7dd;padding-bottom:5px}
+.node{display:flex;align-items:center;justify-content:center;height:54px;border:2px solid currentColor;border-radius:9px;font-weight:650;font-size:22px;background:#163b4e}
+.fd3{color:var(--sky)}.fd4{color:var(--violet)}
+.record{color:var(--mint);gap:.55em}
+.node.off{opacity:.63;border:1px dashed currentColor;color:#c5d6dc;font-size:16px}
+.inode{grid-area:2/5/4/6;color:var(--gold);height:122px;flex-direction:column}
+.inode small{font-weight:400;font-size:17px;color:#fff}
+svg.wires{width:100%;height:136px;overflow:visible;pointer-events:none}
+path.wire{stroke:currentColor;stroke-width:3;fill:none;vector-effect:non-scaling-stroke}
+#right{grid-area:2/4/4/5;color:var(--mint)}
+#left{grid-area:2/2/4/3}
+.tape{position:relative;display:grid;grid-template-columns:repeat(5,1fr);margin:48px auto 39px;max-width:760px}
+.byte{border:1px solid #507383;text-align:center;font-size:25px;padding:8px 0;background:#193d50;position:relative}
+.byte:first-child{border-radius:8px 0 0 8px}
+.byte:nth-child(5){border-radius:0 8px 8px 0;background:#102e40;color:#bfd2dc}
+.byte em{font-size:15px;font-style:normal;color:#b6cdd8;position:absolute;left:8px;top:4px}
+.byte.hit{color:var(--mint);background:#124f48;border-color:var(--mint)}
+.cursor{width:20%;position:absolute;left:0;text-align:center;transition:transform .4s ease;font-weight:650;font-size:17px;color:var(--mint)}
+#cursorA{top:-37px}#cursorB{bottom:-37px;color:var(--violet)}
+[hidden]{display:none!important}
+.console{background:white;padding:18px 4% 22px;border:1px solid #c8dadd;border-radius:0 0 18px 18px}
+#result{border-left:5px solid var(--green);padding-left:15px;font-size:20px;min-height:32px;overflow-wrap:anywhere}
+.readers{margin-top:18px;align-items:stretch;gap:20px}
+.readers section{flex:1;min-width:0}
+.controls{gap:7px}
+.controls button,.names button{font-size:16px;padding:8px 13px}
+.primary:hover:enabled{color:var(--ink)}
+.names{border-top:1px solid #dde7ea;padding-top:15px;margin-top:16px}
+.names strong{margin-right:auto}
+.foot{margin-top:17px;font-size:16px;color:#41616d}
+a{color:var(--green);text-underline-offset:4px}
+details{margin-top:18px;border-top:1px solid #c0d1d7;padding-top:14px}
+summary{font-weight:600;cursor:pointer}
+li{margin-bottom:9px}
+@media(max-width:750px){
+ main{padding:14px 12px 32px}body{font-size:16px}header strong{font-size:16px}header svg{width:24px}
+ header button{padding:5px 10px;font-size:15px}header,.controls,.names{gap:6px}
+ .board{padding:15px 10px 10px}.head{font-size:14px}.node{font-size:16px}.node.off{font-size:13px}
+ .record{gap:.15em;flex-direction:column;line-height:1.3}
+ .inode small{font-size:14px}.inode{font-size:16px}
+ .choice button{font-size:15px;padding:8px;flex:auto}.choice span{font-size:14px;margin:0}
+ .byte{font-size:20px;padding:13px 0 5px}.byte em{font-size:12px;left:4px;top:1px}
+ .cursor{font-size:15px}.tape{margin:40px auto 34px}
+ .console{padding:14px 10px}#result{font-size:17px;min-height:3.1em}
+ .readers{flex-direction:column;gap:9px;margin-top:10px}.controls button,.names button{flex:auto;padding:8px 6px;font-size:15px}
+ .names strong{width:100%}header .controls button{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.cursor{transition:none}}
+</style>
+<main>
+<header>
+<strong><svg viewBox="0 0 36 36" fill="none" stroke="#096d62" stroke-width="3" aria-hidden="true"><path d="M7 6v24M7 11h12q7 0 7 7v10"/><circle cx="7" cy="6" r="4" fill="white"/><circle cx="7" cy="30" r="4" fill="white"/><circle cx="26" cy="29" r="4" fill="white"/></svg>文件系统实验</strong>
+<div class="controls"><button id="undo">撤销</button><button id="reset">重置</button></div>
+</header>
+<h1>两个描述符，共用一个读写位置吗？</h1>
+<p id="hint"></p>
+<div class="choice" role="group" aria-label="选择实验起点">
+<button id="dup">复制描述符 · dup(3)</button>
+<button id="open">独立打开 · open()</button>
+<span>切换方式会从头开始</span>
+</div>
+<div class="board">
+<div class="graph">
+<div class="head">描述符</div><div class="head" style="grid-column:3">打开文件描述</div><div class="head" style="grid-column:5">文件对象</div>
+<div id="fd3" class="node fd3" style="grid-area:2/1">3</div>
+<div id="fd4" class="node fd4" style="grid-area:3/1">4</div>
+<svg id="left" class="wires" viewBox="0 0 100 136" preserveAspectRatio="none" aria-hidden="true">
+<path id="line3" class="wire fd3" d="M0 34H100"/><path id="line4" class="wire fd4"/></svg>
+<div class="node record" id="a" style="grid-area:2/3"></div>
+<div class="node record" id="b" style="grid-area:3/3;color:var(--violet)"></div>
+<svg id="right" class="wires" viewBox="0 0 100 136" preserveAspectRatio="none" aria-hidden="true">
+<path id="lineA" class="wire" d="M0 34H100"/><path id="lineB" class="wire fd4" d="M0 102H100"/></svg>
+<div class="node inode"><span id="inode">节点 18</span><small id="nlink"></small></div>
+</div>
+<div class="tape" aria-label="四个单字节记录，数字表示偏移">
+<div class="byte"><em>0</em>甲</div><div class="byte"><em>1</em>乙</div><div class="byte"><em>2</em>丙</div><div class="byte"><em>3</em>丁</div><div class="byte"><em>4</em>末尾</div>
+<div id="cursorA" class="cursor">A ▼</div><div id="cursorB" class="cursor">▲ B</div>
+</div>
+</div>
+<div class="console">
+<p id="result" role="status" aria-live="polite"></p>
+<div class="readers">
+<section class="controls" aria-label="描述符 3"><button class="primary" data-action="read" data-fd="3">3 读两字节</button><button data-action="rewind" data-fd="3">3 回到开头</button><button data-action="close" data-fd="3">关闭 3</button></section>
+<section class="controls" aria-label="描述符 4"><button class="primary" data-action="read" data-fd="4">4 读两字节</button><button data-action="rewind" data-fd="4">4 回到开头</button><button data-action="close" data-fd="4">关闭 4</button></section>
+</div>
+<div class="names"><strong id="names"></strong><button id="link">添加硬链接「别名」</button><button id="remove">移除「笔记」</button><button id="remove2">移除「别名」</button></div>
+</div>
+<p class="foot">用甲、乙、丙、丁代表四个单字节记录。全部操作只在页面内模拟。<a href="13c.mp4">回看共享偏移动画</a></p>
+<details><summary>课堂挑战与参考答案</summary>
+<ol>
+<li>先用 3 读两字节，再用 4 读两字节。复制时两者共用 A，依次得到甲乙、丙丁。独立打开时 4 用自己的 B，第一次也从甲乙开始。</li>
+<li>在复制模式下，先用 4 回到开头，3 的下一次读取也从偏移 0 开始。关闭 3 后，4 仍可通过 A 读取。</li>
+<li>先添加名字「别名」，再依次移除两个名字。此时只要仍有打开引用，就能定位并读取。关闭全部描述符后，若无其他引用，空间才可以回收。这里只模拟本地普通文件，忽略其他进程和内存映射。</li>
+</ol></details>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const data='甲乙丙丁'
+const historyStack=[]
+let state
+function start(shared){
+  historyStack.length=0
+  state={shared,fd:{3:'A',4:shared?'A':'B'},pos:{A:0,B:0},names:['笔记'],hit:[],
+    result:shared?'3 和 4 都指向 A。先用 3 读两个字节。':'3 指向 A，4 指向 B。两个偏移都从 0 开始。'}
+  render()
+}
+function record(key,text,active){
+  el(key).textContent=text
+  el(key).classList.toggle('off',!active)
+}
+function render(){
+  const {fd,pos,shared,names,hit}=state
+  const refs=Object.values(fd).filter(Boolean)
+  const freed=!names.length&&!refs.length
+  for(const n of [3,4]){
+    record('fd'+n,fd[n]?String(n):'已关闭',!!fd[n])
+    el('line'+n).style.display=fd[n]?'':'none'
+  }
+  el('line4').setAttribute('d',shared?'M0 102H24C66 102 34 44 80 44H100':'M0 102H100')
+  for(const id of ['A','B']){
+    const active=refs.includes(id)
+    const row=el(id.toLowerCase())
+    record(row.id,active?'':id==='B'&&shared?'无独立记录':'已释放',active)
+    if(active){
+      const name=document.createElement('span')
+      name.textContent=id
+      const offset=document.createElement('span')
+      offset.textContent='偏移 '+pos[id]
+      row.append(name,offset)
+    }
+    el('line'+id).style.display=active?'':'none'
+    el('cursor'+id).hidden=!active
+    el('cursor'+id).style.transform='translateX('+pos[id]*100+'%)'
+  }
+  el('nlink').textContent='硬链接数 '+names.length
+  el('inode').textContent=freed?'可回收':'节点 18'
+  document.querySelectorAll('.byte').forEach((cell,i)=>cell.classList.toggle('hit',hit.includes(i)))
+  document.querySelector('.tape').style.opacity=freed?'.38':'1'
+  el('names').textContent='目录中'+(names.length?'有「'+names.join('」「')+'」':'已无名字')
+  el('remove').disabled=!names.includes('笔记')
+  el('remove2').disabled=!names.includes('别名')
+  el('link').disabled=el('remove').disabled||!el('remove2').disabled
+  el('undo').disabled=historyStack.length===0
+  el('open').setAttribute('aria-pressed',String(!shared))
+  el('dup').setAttribute('aria-pressed',String(shared))
+  document.querySelectorAll('[data-fd]').forEach(btn=>btn.disabled=!fd[btn.dataset.fd])
+  el('hint').textContent=freed?'名字和打开引用都已释放。重置后可重新实验。':
+    !names.length?'没有文件名了。试试已有描述符还能不能定位、读取。':
+    !refs.length?'描述符全部关闭。目录中仍有名字，文件继续存在。':
+    !fd[3]||!fd[4]?'试着移除最后一个名字，再用剩下的描述符读取。':
+    pos.A===data.length?'A 已到文件末尾。再用 3 读取会返回 0，试试回到开头。':
+    !shared&&pos.B===data.length?'B 已到文件末尾。试试用 4 回到开头，观察 A 的位置。':
+    !shared&&pos.A===2&&pos.B===2?'两个偏移相同。让 4 回到开头，观察 3 的偏移是否变化。':
+    pos.A===2?'猜一猜，描述符 4 现在会读到哪两个字节？':'先用 3 读取，再用 4 读取。切换打开方式，对照两次结果。'
+  el('result').textContent=state.result
+}
+function change(op,n){
+  historyStack.push(structuredClone(state))
+  state.hit=[]
+  const key=state.fd[n]
+  if(op==='read'){
+    const start=state.pos[key]
+    const chunk=data.slice(start,start+2)
+    state.hit=Array.from(chunk,(_,i)=>start+i)
+    state.pos[key]+=chunk.length
+    state.result='read('+n+', buf, 2)  '+(chunk?'读到'+chunk+'，'+key+' 的偏移从 '+start+' 变为 '+state.pos[key]+'。':'返回 0 字节，已经到达文件末尾。')
+  }else if(op==='rewind'){
+    state.pos[key]=0
+    state.result='lseek('+n+', 0, SEEK_SET)  将 '+key+' 的偏移设为 0。'
+  }else if(op==='close'){
+    state.fd[n]=null
+    state.result='close('+n+')  '+(Object.values(state.fd).includes(key)?'仍有描述符引用 '+key+'。':key+' 的最后一个引用已关闭。')
+  }else if(op==='link'){
+    state.names.push('别名')
+    state.result='两个名字都指向节点 18。创建硬链接只添加了名字，文件内容仍只有一份。'
+  }else{
+    const name=op==='remove'?'笔记':'别名'
+    state.names=state.names.filter(item=>item!==name)
+    state.result='移除了「'+name+'」。'+(state.names.length?'另一个名字仍然有效。':'没有名字了，已有打开引用仍然有效。')
+  }
+  if(!state.names.length&&!Object.values(state.fd).some(Boolean))state.result='硬链接数和打开引用都为 0，本例中文件空间可以回收。'
+  render()
+}
+document.querySelectorAll('[data-fd]').forEach(btn=>btn.onclick=()=>change(btn.dataset.action,btn.dataset.fd))
+for(const id of ['link','remove','remove2'])el(id).onclick=()=>change(id)
+el('undo').onclick=()=>{state=historyStack.pop();render()}
+el('reset').onclick=()=>start(state.shared)
+el('dup').onclick=()=>{if(!state.shared)start(true)}
+el('open').onclick=()=>{if(state.shared)start(false)}
+start(true)
+</script>
+</html>

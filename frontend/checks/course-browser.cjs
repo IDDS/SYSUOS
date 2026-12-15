@@ -130,19 +130,20 @@ async function main(){
     await catalog.waitFor()
     assert.equal(await catalog.locator('select option').count(),16)
     const posters=new Set()
-    const checkPosters=async()=>{
+    const expectedCounts=[11,7,7,8,8,7,18,9,9,9,9,9,9,9,10,9]
+    const checkPosters=async(chapter)=>{
       const images=await catalog.locator('.poster img').evaluateAll(async list=>{
         await Promise.all(list.map(img=>img.decode()))
         return list.map(img=>img.getAttribute('src'))
       })
-      assert.equal(images.length,5)
+      assert.equal(images.length,expectedCounts[chapter-1])
       images.forEach(src=>posters.add(src))
     }
     for(let n=1;n<=16;n++){
       await catalog.locator('select').selectOption(String(n))
-      await checkPosters()
+      await checkPosters(n)
     }
-    assert.equal(posters.size,80)
+    assert.equal(posters.size,148)
     await catalog.locator('select').selectOption('10')
     await catalog.locator('[data-lesson="10b"]').click()
     await page.waitForFunction(()=>document.querySelector('.micro video')?.currentTime>0.1)
@@ -172,8 +173,8 @@ async function main(){
     await player.locator('.catalog-link').click()
     await page.setViewportSize({width:390,height:844})
     await catalog.locator('select').selectOption('4')
-    await checkPosters()
-    assert.equal(await catalog.locator('.play-lesson').count(),5)
+    await checkPosters(4)
+    assert.equal(await catalog.locator('.play-lesson').count(),expectedCounts[3])
     assert.ok(await catalog.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
     await page.screenshot({path:'catalog390.png'})
     await catalog.locator('[data-lesson="04b"]').click()
@@ -186,9 +187,9 @@ async function main(){
     assert.equal(await catalog.locator('select').inputValue(),'4')
     await page.setViewportSize({width:1440,height:900})
     await catalog.locator('nav button').last().click()
-    await checkPosters()
+    await checkPosters(16)
     await page.screenshot({path:'catalog1440.png'})
-    assert.equal(await catalog.locator('a[download]').count(),4)
+    assert.equal(await catalog.locator('a[download]').count(),5)
     assert.equal(await catalog.locator('a[href*="show-unit-16"]').count(),2)
     assert.equal(await catalog.locator('a[href$="show-course.pptx"]').count(),1)
     await catalog.locator('[data-lesson="16b"]').click()

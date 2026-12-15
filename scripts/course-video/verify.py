@@ -42,7 +42,7 @@ def check_lesson(video, scripts):
         story = scripts[key]
         assert all(video[k] == story[k] for k in ("title", "number", "topic", "question")), key
         lines = [step[2] for step in story["steps"]]
-        sections = [(2*i, title) for i, title in enumerate(story["sections"])]
+        sections = [(story.get('stride',2)*i, title) for i, title in enumerate(story["sections"])]
     assert [row[1:] for row in cues] == [[line] for line in lines], key
     assert video["chapters"] == [dict(time=times[i][0], title=t) for i, t in sections], key
     decoded = subprocess.run(["ffmpeg", "-nostdin", "-threads", "2", "-xerror", "-i", movie,
@@ -55,7 +55,7 @@ def check_lesson(video, scripts):
 def main():
     rows = json.loads((DATA / "lessons.json").read_text())
     scripts = stories()
-    assert Counter(v["number"] for v in rows) == {n: 5 for n in range(1, 17)}
+    assert Counter(v["number"] for v in rows) == {n: 7 + {1:4, 4:1, 5:1, 7:11, 8:2, 9:2, 10:2, 11:2, 12:2, 13:2, 14:2, 15:3, 16:2}.get(n,0) for n in range(1,17)}
     assert {v["id"] for v in rows} == set(scripts) | {"fault"} == set(json.loads((DATA / "cases.json").read_text()))
     units = {}
     for v in rows:
@@ -63,7 +63,7 @@ def main():
         units.setdefault(v["slide"], v["id"])
     assert len(units) == 18
     assert list(units.values()) == [e["key"] for e in json.loads((DATA / "extensions.json").read_text())]
-    for name in ["course"] + ["unit-" + key for key in units.values()]:
+    for name in ["course","deep","memory","storage","files","systems"] + ["unit-" + key for key in units.values()]:
         with zipfile.ZipFile(MEDIA / (name + ".pptx")) as deck:
             assert deck.testzip() is None, name
             assert "ppt/presentation.xml" in deck.namelist(), name

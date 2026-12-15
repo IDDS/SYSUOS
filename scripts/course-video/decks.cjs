@@ -3,7 +3,9 @@ const fs=require('node:fs')
 const {execFileSync}=require('node:child_process')
 const assert=require('node:assert/strict')
 const Pptx=require('pptxgenjs')
-const videos=require('../../frontend/src/features/course/lessons.json')
+// The 4:3 deep dives have separate, editable teaching pages in deep-deck.cjs.
+const allVideos=require('../../frontend/src/features/course/lessons.json')
+const videos=allVideos.filter(v=>!v.series?.endsWith('精讲'))
 const extras=require('../../frontend/src/features/course/extensions.json')
 const answers=require('../../frontend/src/features/course/cases.json')
 const reading={
@@ -20,12 +22,12 @@ const reading={
 }
 const slides=new Set(videos.map(v=>v.slide))
 assert.equal(slides.size,18)
-assert.equal(videos.length,80)
-assert.equal(Object.keys(answers).length,videos.length)
+assert.equal(videos.length,128)
+assert.equal(Object.keys(answers).length,allVideos.length)
 fs.mkdirSync('frames',{recursive:true})
 for(const v of videos){
   const cues=fs.readFileSync('media/'+v.id+'.vtt','utf8').trim().split(/\n\n+/).slice(1)
-  const end=cues[v.id.endsWith('c')?8:/[de]$/.test(v.id)?6:4].split('\n')[0].split(' --> ')[1].split(':').reduce((t,x)=>t*60+Number(x),0)
+  const end=cues[/[cf-o]$/.test(v.id)?8:/[de]$/.test(v.id)?6:4].split('\n')[0].split(' --> ')[1].split(':').reduce((t,x)=>t*60+Number(x),0)
   const jpg='frames/'+v.id+'.jpg'
   execFileSync('ffmpeg',['-v','error','-y','-ss',String(v.id==='fault'?152:end-0.65),'-i','media/'+v.id+'.mp4','-frames:v','1','-q:v','2',jpg])
 }
@@ -44,25 +46,28 @@ async function deck(units,filename,cover=false){
     page.background={color:navy}
     label(page,'操作系统',0.84,1.9,11.65,1.4,68,'FFFFFF',{bold:true})
     label(page,'从开机引导到进程隔离',0.88,3.6,11.6,.74,32,mint)
-    label(page,'16 章   /   80 部动画微课配套讲义',.89,6,11.5,.55,18,'D4E3F1')
+    label(page,'16 章   /   '+videos.length+' 部动画微课配套讲义',.89,6,11.5,.55,18,'D4E3F1')
   }
   for(const unit of units){
     const list=videos.filter(v=>v.slide===unit)
     const ext=extras.find(e=>e.key===list[0].id)
     assert(ext)
+    const unitName=unit.replace('-part1','（上）').replace('-part2','（下）')
     for(const v of list){
       const {setup,result,answer}=answers[v.id]
       const prompt=ppt.addSlide()
       prompt.background={color:navy}
-      label(prompt,unit+'    /    课堂预测',.72,.54,11.9,.54,18,mint)
+      label(prompt,unitName+'    /    课堂预测',.72,.54,11.9,.54,18,mint)
       label(prompt,v.title,.72,1.4,11.9,1.03,36,'FFFFFF',{bold:true})
       label(prompt,setup,.72,2.75,11.9,1.08,21,'FFDA84')
       label(prompt,v.question,.72,3.98,11.9,1.64,30,'FFFFFF')
       label(prompt,'配套动画    '+v.chapters.map(c=>c.title).join('   /   '),.72,6.31,11.9,.78,16,mint)
-      prompt.addNotes('在课程助教的微课目录中播放《'+v.title+'》。播放后请学生解释预测依据。')
+      prompt.addNotes('在课程助教的微课目录中播放《'+v.title+'》。播放后请学生解释预测依据。'+
+        (answers[v.id].pauseStep?'\n第 '+answers[v.id].pauseStep+' 步暂停。'+(answers[v.id].quiz?.prompt || answers[v.id].focus[Math.floor((answers[v.id].pauseStep-1)/2)]):'')+
+        (answers[v.id].quiz?'\n'+answers[v.id].quiz.explanation:''))
       const reveal=ppt.addSlide()
       reveal.background={color:'F6FAF9'}
-      label(reveal,unit+'    /    结果复盘',.58,.31,12,.53,17,teal)
+      label(reveal,unitName+'    /    结果复盘',.58,.31,12,.53,17,teal)
       label(reveal,v.title,.58,.98,12.17,.87,35,ink,{bold:true})
       reveal.addImage({path:'frames/'+v.id+'.jpg',x:.58,y:2.33,w:7.04,h:3.96,altText:v.title})
       label(reveal,'动画中的结果',8,2.03,4.78,.52,24,teal,{bold:true})
@@ -75,7 +80,7 @@ async function deck(units,filename,cover=false){
       const note=ppt.addSlide()
       note.background={color:'F6FAF9'}
       const f2fs='https://docs.kernel.org/filesystems/f2fs.html'
-      label(note,unit+'    /    概念辨析',.72,.52,11.89,.54,17,teal)
+      label(note,unitName+'    /    概念辨析',.72,.52,11.89,.54,17,teal)
       label(note,'两种“日志”分别解决什么问题？',.72,1.32,11.89,.9,36,ink,{bold:true})
       label(note,'带日志的文件系统如何恢复？',.72,2.61,11.89,.59,24,teal)
       label(note,'以 ext4 默认的有序模式为例，日志记录元数据事务。崩溃后可以重放已提交的事务，修复还没写回目标位置的元数据。',.72,3.37,11.89,1.05,20,ink,{valign:'top'})
@@ -87,7 +92,7 @@ async function deck(units,filename,cover=false){
     }
     const tech=ppt.addSlide()
     tech.background={color:'F6FAF9'}
-    label(tech,unit+'    /    技术延伸',.72,.52,11.89,.54,17,teal)
+    label(tech,unitName+'    /    技术延伸',.72,.52,11.89,.54,17,teal)
     label(tech,ext.name,.72,1.32,11.89,.9,36,ink,{bold:true})
     label(tech,ext.prompt,.72,2.57,11.89,1.09,25,teal)
     label(tech,ext.concept,.72,3.84,11.89,1.12,21,ink,{valign:'top'})

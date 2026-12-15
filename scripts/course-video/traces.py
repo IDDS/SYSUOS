@@ -163,66 +163,6 @@ def buffer(k,p):
     if k==5:tile(800,446,"B",G,102,102,52)
     return ["初始只有一个空位","放入 A，再发出成品通知","没有空位，B 在外面等","取走 A，再归还空位","取得空位后才能放入 B","等待许可时，别占着对方需要的锁"][k]
 
-def deadlock(k,p):
-    # Resource allocation graph. A solid edge assigns a lock, a dashed edge requests one.
-    for x,y,n in [(352,295,"1"),(1248,535,"2")]:
-        b.d.arc((x-42,y-68,x+42,y+18),180,360,fill=Y,width=12)
-        tile(x,y+14,"锁 "+n,Y,158,88,40)
-    for x,y,n in [(352,535,"甲"),(1248,295,"乙")]:
-        tile(x,y,"线程"+n,BLUE,234,102,42)
-    top=[(1114,295),(451,295)]
-    bottom=[(486,535),(1149,535)]
-    left=[(352,368),(352,465)]
-    right=[(1248,455),(1248,366)]
-    if k<4:
-        for i,edge in enumerate([left,right,bottom,top]):
-            if i<=k:
-                arrow(edge,stage(p,.11,.64) if i==k else 1,G if i<2 else Y)
-        text(800,409,["甲拿到锁 1","各持一把","甲在等乙","互相等待"][k],52,RED if k==3 else WHITE)
-    else:
-        if k==4 or p<.64:
-            arrow(left,stage(p) if k==4 else 1,G)
-        if k==5:
-            if p<.65:
-                arrow(top,stage(p,.02,.19),Y)
-                arrow(bottom[::-1],stage(p,.29,.52),G)
-            else:
-                arrow(top[::-1],stage(p,.65,.92),G)
-        text(800,407,"按 1、2 的顺序拿锁" if k==4 else ("甲释放，乙拿到锁 1" if p>=.65 else "乙先等锁 1"),47,G)
-    return ["甲持有锁 1","乙持有锁 2","甲申请锁 2，仍持有锁 1","出现环路，两个线程都无法继续",
-            "重新开始，先拿锁 1，再拿锁 2","甲拿齐后释放，乙再继续"][k]
-
-
-def safety(k,p):
-    # A physical token is owned by one process or the free pool at any instant.
-    initial=[0,0,1,2,2]
-    grant_a=[0,0,0,2,2]
-    released=[1,1,1,2,2]
-    grant_b=[0,0,2,2,2]
-    a,z=[(initial,initial),(initial,initial),(initial,grant_a),(grant_a,released),
-         (initial,grant_b),(grant_b,grant_b)][k]
-    t=stage(p,.18,.68)
-    current=z if t==1 else a
-    def position(state,i):
-        who=state[i]
-        return 286+514*who+(state[:i].count(who)-(state.count(who)-1)/2)*99
-    for i,name in enumerate(["进程甲","空闲资源","进程乙"]):
-        x=286+514*i
-        tag(x,278,name,[BLUE,G,Y][i],41)
-        box(x-205,350,410,116,DEEP,DIM,14)
-        if i==1:tag(x,547,"可分配 "+str(current.count(1))+" 份",G,38)
-        elif k==3 and i==0 and t==1:tag(x,547,"完成并归还",G)
-        else:
-            limit=3+i//2
-            tag(x,547,f"最多 {limit} 份，尚需 {limit-current.count(i)}",WHITE,35)
-    for i in range(5):
-        x=between(position(a,i),position(z,i),t)
-        y=408-(65*sin(t*pi) if a[i]!=z[i] else 0)
-        tile(x,y,i+1,[BLUE,G,Y][current[i]],78,78,38)
-    return ["共 5 份，甲乙各持有 2 份","剩下的 1 份能先满足谁？","先满足甲，甲可以完成","空闲 3 份足够满足乙，安全序列为甲、乙",
-            "回到初始状态，改为先给乙 1 份","按最大需求无安全序列，未必已死锁"][k]
-
-
 def holes(k,p):
     centers=[272+119*i for i in range(11)]
     targets=[0,1,2,6,7,8]
@@ -256,132 +196,13 @@ def holes(k,p):
             "改用分页，每格一个页框","虚拟页连续，物理页框可以分散"][k]
 
 
-def translate(k,p):
-    tag(800,252,"每页 1024 字节",SOFT,32)
-    tile(298,335,"虚拟地址 2050",BLUE,398,84,38)
-    if k>=1:
-        arrow([(522,335),(670,335)],stage(p,.03,.33),Y)
-        if p>.28 or k>1:
-            tile(855,335,"虚拟页号 2",BLUE,306,84,39)
-            tile(1294,335,"偏移 2",Y,290,84,39)
-    if k>=2:
-        tag(296,459,"内存中的页表",SOFT,33)
-        tile(296,546,"页 2 在页框 7",G,401,86,39)
-        arrow([(850,392),(850,481)],1,Y)
-        tag(716,445,"快表",SOFT,32)
-        hit=k>3 or (k==3 and p>.65)
-        tile(850,546,"2 → 7" if hit else "未命中",G if hit else RED,304,86,43)
-        if k==2:arrow([(682,546),(517,546)],stage(p),Y)
-        if k==3:arrow([(517,546),(682,546)],stage(p,.14,.65),G)
-    if k>=4:
-        arrow([(1018,546),(1130,546)],stage(p,.03,.38),G)
-        arrow([(1294,390),(1294,480)],stage(p,.03,.38),Y)
-        if p>.34 or k>4:tile(1294,546,"地址 7170",G,290,86,40)
-    return ["用页大小拆分地址","2050 = 2 × 1024 + 2","快表缺记录，硬件查页表","页面已驻留，填入映射","7 × 1024 + 2 = 7170","这次缺的是翻译记录，无须读盘"][k]
-
-def lru(k,p):
-    refs=[1,2,3,1,4,2]
-    frames=[None]*3
-    order=[]
-    misses=0
-    for i,page in enumerate(refs[:k+1]):
-        before=order.copy()
-        old_frames=frames.copy()
-        hit=page in frames
-        victim=None
-        if hit:
-            order.remove(page)
-        else:
-            misses+=1
-            if None in frames:slot=frames.index(None)
-            else:
-                victim=order.pop(0)
-                slot=frames.index(victim)
-            frames[slot]=page
-        order.append(page)
-    assert misses==[1,2,3,3,4,5][k]
-    assert order==[[1],[1,2],[1,2,3],[2,3,1],[3,1,4],[1,4,2]][k]
-    t=stage(p,.19,.72)
-    tag(170,273,"访问序列",SOFT)
-    for i,val in enumerate(refs):
-        tile(350+i*126,273,val,Y if i==k else (SOFT if i<k else DIM),95,74)
-    tag(1308,273,"累计缺页  "+str(misses-int(not hit and t<1)),Y,39)
-    tag(170,408,"物理页框",SOFT)
-    for i,v in enumerate(frames):
-        x=425+268*i
-        changed=v!=old_frames[i]
-        tile(x,408,v if t==1 or not changed else old_frames[i],G if v==page and t==1 else BLUE,192,86,49)
-        tag(x,481,"框 "+str(i),SOFT,27)
-    tag(1310,400,("命中页 " if hit else "调入页 ")+str(page),G if hit else BLUE,38)
-    if victim:tag(1310,466,"淘汰页 "+str(victim),RED,34)
-    tag(170,576,"新近顺序",SOFT)
-    for i in range(3):tile(425+268*i,576,None,DIM,192,84)
-    if victim and t<.5:
-        tile(425-t*160,576,victim,RED,max(24,192*(1-t*2)),84,max(10,int(44*(1-t*2))))
-    for j,val in enumerate(order):
-        z=425+268*j
-        if val in before:
-            moving=val==page and hit
-            x=between(425+268*before.index(val),z,t)
-            y=576+(82*sin(pi*t) if moving else 0)
-        else:
-            x,y=z,576
-            if t<.64:continue
-        tile(x,y,val,G if val==page else BLUE,176,74,43)
-    tag(1310,579,"左旧，右新",SOFT,35)
-    return ["空闲页框先装页 1","装入页 2，缺页 2 次","三个页框都已占用","只更新顺序，页 1 仍在原页框",
-            "页 2 最久未用，页 4 替换它","替换页 3，共 5 次缺页、1 次命中"][k]
-
-
-def disk_paths(k,p):
-    paths=[[50,90,10,40],[50,40,10,90]]
-    tag(340,247,"起点 50",SOFT,33)
-    tag(990,247,"请求顺序   90、10、40",WHITE,35)
-    for j,path in enumerate(paths):
-        y=306+190*j
-        phase= k-j*3
-        if phase<0:continue
-        if phase==0:amount=0
-        elif phase==1:amount=stage(p,.06,.79)*(2 if j else 1)
-        elif phase==2:amount=(2 if j else 1)+(1 if j else 2)*stage(p,.03,.80)
-        else:amount=3
-        def track(n):return 279+n*10
-        tag(148,y+56,"就近优先" if j else "到达顺序",G if j else BLUE,35)
-        for n in [10,40,50,90]:
-            x=track(n)
-            line(x,y-1,x,y+123,DIM,2)
-            text(x,y+154,n,28,SOFT,NUM)
-        box(279,y,1000,4,DIM,None,2)
-        moved=0
-        x=track(50)
-        dot(x,y,8,WHITE)
-        for i,(a,z) in enumerate(zip(path,path[1:])):
-            t=unit(amount-i)
-            if t<=0:break
-            x=track(between(a,z,t))
-            line(track(a),y+i*40,x,y+(i+t)*40,G if j else BLUE,7)
-            if t==1:dot(x,y+(i+t)*40,7,WHITE)
-            moved+=abs(z-a)*t
-        dot(x,y+amount*40,14,Y)
-        dot(x,y+amount*40,6,DEEP)
-        tag(1410,y+32,"移动量",SOFT,31)
-        text(1410,y+90,round(moved),49,Y,NUM)
-    return ["只比较磁道距离","50 到 90，移动 40","40 + 80 + 30 = 150","回到 50，先去哪里？",
-            "50 到 40，再到 10，共走 40","10 + 30 + 80 = 120，少走 30"][k]
-
-
 # The header legend changes with the meaning of each diagram.
 SCENES={
     "06a":(round_robin,("任务甲","任务乙")),
     "06b":(sjf,("任务甲","任务乙")),
     "07a":(race,("线程甲","线程乙")),
     "07b":(buffer,("工作台","产品")),
-    "08a":(deadlock,("请求锁","已分配")),
-    "08b":(safety,("甲持有","空闲")),
     "09a":(holes,("申请页","空闲格")),
-    "09b":(translate,("查找","映射")),
-    "10b":(lru,("驻留页","本次访问")),
-    "11a":(disk_paths,("到达顺序","就近优先")),
 }
 
 
@@ -390,16 +211,13 @@ def draw(key,k,p,poster):
     for i,label in enumerate(labels):
         x=975+i*290
         c=[BLUE,G][i]
-        if key in ("08a","09b"):
-            arrow([(x,51),(x+68,51)],1,Y if not i else G)
-        else:
-            box(x+17,36,36,30,c,None,5)
+        box(x+17,36,36,30,c,None,5)
         tag(x+156,51,label,SOFT,31)
     if poster:
-        k={"06a":3,"06b":3,"07a":1,"07b":2,"08a":3,"08b":1,"09a":2,"09b":2,"10b":3,"11a":2}[key]
+        k={"06a":3,"06b":3,"07a":1,"07b":2,"09a":2}[key]
     result=scene(k,p)
     assert b.label(result,47,WHITE,b.KAI).width<1500
-    start=.73 if key=="10b" and k==3 else .47
+    start=.47
     if key=="07a" and k==5:start=.04
     text(800,692,result,47,G if k==5 else WHITE,p=stage(p,start,.87))
     mark(692,735,216,Y,stage(p,.83,.99))

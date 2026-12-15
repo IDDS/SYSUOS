@@ -17,28 +17,57 @@ const cues=shallowRef<VTTCue[]>([])
 const step=computed(()=>cues.value.reduce((i,cue,j)=>cue.startTime<=elapsed.value?j:i,0))
 const cue=computed(()=>cues.value[step.value]?.text)
 const practice=shallowRef(false)
+const choice=shallowRef<number>()
+const showQuiz=computed(()=>!!lesson.quiz && !playing.value && !practice.value &&
+  step.value+1===lesson.pauseStep && (cues.value[step.value]?.endTime ?? Infinity)-elapsed.value<.45)
 const revealed=shallowRef(false)
+const segment=shallowRef<{end:number,label:string}>()
 let timer=0
 function cancelReplay(){
   cancelAnimationFrame(timer)
+  segment.value=undefined
+}
+function monitor(){
+  cancelAnimationFrame(timer)
+  const el=video.value
+  const end=segment.value?.end
+  if(!el || end===undefined || el.paused)return
+  if(!el.seeking && el.currentTime>=end){
+    el.pause()
+    jump(end)
+  }else timer=requestAnimationFrame(monitor)
+}
+function playRange(first:number,last:number,label:string){
+  const start=cues.value[first-1]?.startTime
+  const end=cues.value[last-1]?.endTime
+  if(start===undefined || end===undefined)return
+  jump(start)
+  // The last fraction of each cue is silent. Keep the next frame hidden.
+  segment.value={end:end-.16,label}
+  void play()
+  monitor()
 }
 function showStep(index:number,replay=false){
   const row=cues.value[index]
-  const el=video.value
-  if(!row || !el)return
-  // Narration ends with silence. Freeze before the next state appears.
-  const end=row.endTime-.16
-  if(!replay)el.pause()
-  jump(replay?row.startTime:end,replay)
-  if(!replay)return
-  function monitor(){
-    if(!video.value || video.value.paused)return
-    if(video.value.currentTime>=end){
-      video.value.pause()
-      jump(end)
-    }else timer=requestAnimationFrame(monitor)
-  }
-  timer=requestAnimationFrame(monitor)
+  if(!row || !video.value)return
+  if(replay)return playRange(index+1,index+1,'重听本步')
+  video.value.pause()
+  jump(row.endTime-.16)
+}
+function startPractice(){
+  if(!lesson.pauseStep)return
+  choice.value=undefined
+  playRange(1,lesson.pauseStep,'跟练到第 '+lesson.pauseStep+' 步')
+}
+function verifyChoice(){
+  if(!lesson.quiz || !lesson.pauseStep)return
+  playRange(lesson.pauseStep+1,lesson.quiz.throughStep,'验证到第 '+lesson.quiz.throughStep+' 步')
+}
+function pauseForQuestion(){
+  if(!lesson.pauseStep)return
+  choice.value=undefined
+  practice.value=false
+  showStep(lesson.pauseStep-1)
 }
 function togglePractice(){
   video.value?.pause()
@@ -57,6 +86,8 @@ const questions=lesson.id==='fault' ? [
 const trace=traceQuestions[lesson.id]
 const prediction=lesson.id==='10b'?'把 LRU 换成先进先出（FIFO），同样的序列会缺页几次？':lesson.question
 const followup=computed(()=>{
+  if(lesson.quiz && lesson.pauseStep===step.value+1)return lesson.quiz.prompt
+  if(lesson.focus)return lesson.focus[active.value]
   if(/[de]$/.test(lesson.id)){
     if(step.value===7)return prediction
     const label=lesson.chapters[active.value].title
@@ -64,9 +95,14 @@ const followup=computed(()=>{
       ? '“'+label+'”开始时，上下两行分别表示什么？下一步会发生什么变化？'
       : '请根据“'+label+'”这一步的数值和状态，解释两行之间的关系。'
   }
-  if(lesson.id.endsWith('c')){
+  if(lesson.id.endsWith('c') || lesson.series){
     const title=lesson.chapters[active.value].title
     if(step.value===cues.value.length-1)return prediction
+    if(lesson.series==='系统综合精讲')return `在“${title}”中，当前画面给出了哪些条件？请先让我预测改变一个条件后结果会怎样，再带我逐步验证。`
+    if(lesson.series==='文件系统精讲')return `在“${title}”中，哪些状态发生了变化，哪些还保留着？请让我先预测下一步，再用画面上的数值验证。`
+    if(lesson.series==='存储精讲')return `在“${title}”中，这一步改变了哪些计数？哪些还没有变化？请解释原因，再让我预测下一步。`
+    if(lesson.series==='内存精讲')return `在“${title}”中，当前操作改变了哪些数值？请用画面中的数据推算下一步。`
+    if(lesson.series==='并发精讲')return `在“${title}”中，为什么会出现当前的计数和等待状态？如果改变下一步的执行顺序会怎样？`
     return step.value%2===0
       ? '在“'+title+'”这一步，哪个状态发生了变化？请结合画面解释原因。'
       : '如果跳过“'+title+'”这一步，后面的结果会怎样变化？'
@@ -87,12 +123,13 @@ async function play(){
   practice.value=false
   try{await video.value?.play()}catch(e){
     if(e instanceof DOMException && ['NotAllowedError','AbortError'].includes(e.name))return
+    cancelReplay()
     error.value=true
   }
 }
 function toggle(){
   if(video.value?.paused)void play()
-  else {cancelReplay();video.value?.pause()}
+  else video.value?.pause()
 }
 function jump(seconds:number,resume=false){
   if(!video.value)return
@@ -104,7 +141,7 @@ function jump(seconds:number,resume=false){
 function ask(){
   video.value?.pause()
   if(practice.value)emit('ask',lesson.setup+prediction)
-  else if(trace || /[cde]$/.test(lesson.id))emit('ask',[lesson.title,lesson.setup,cue.value,followup.value].filter(Boolean).join('\n'))
+  else if(trace || lesson.quiz || /[cde]$/.test(lesson.id))emit('ask',[lesson.title,lesson.setup,cue.value,followup.value].filter(Boolean).join('\n'))
   else emit('ask',followup.value)
 }
 async function fullscreen(){
@@ -123,14 +160,14 @@ onBeforeUnmount(()=>{cancelReplay();video.value?.pause()})
 <template>
   <section class="micro">
     <header>
-      <div><small>{{lesson.slide}}<span v-if="trace"> · 资料库课件第 {{trace.pages}} 页</span></small><h2>{{lesson.title}}</h2></div>
+      <div><small>{{lesson.slide.replace('-part1','（上）').replace('-part2','（下）')}}<span v-if="trace"> · 资料库课件第 {{trace.pages}} 页</span></small><h2>{{lesson.title}}</h2></div>
       <button class="dismiss" aria-label="关闭视频" @click="emit('close')">×</button>
     </header>
     <div class="body">
-      <section ref="screen" class="screen">
+      <section ref="screen" class="screen" :class="{quizzing:showQuiz}">
         <video ref="video" playsinline preload="metadata" :aria-label="lesson.title"
           :src="asset+'.mp4'" :poster="asset+'.webp'" @click="toggle" @timeupdate="update" @seeked="update"
-          @play="playing=true" @pause="playing=false;update()" @ended="playing=false" @error="error=true">
+          @play="playing=true;monitor()" @pause="playing=false;update()" @ended="playing=false" @error="error=true">
           <track :src="asset+'.vtt'" kind="metadata" srclang="zh" label="中文讲解" default @load="loadCaptions"/>
         </video>
         <div v-if="error" class="failed">视频暂时无法播放。<a :href="asset+'.mp4'" download>下载 MP4</a></div>
@@ -159,6 +196,21 @@ onBeforeUnmount(()=>{cancelReplay();video.value?.pause()})
           <button :disabled="step===cues.length-1" @click="showStep(step+1)">下一步</button>
           <button :aria-expanded="practice" class="predict" @click="togglePractice">{{practice?'收起题目':'课堂预测'}}</button>
         </div>
+        <div v-if="segment" class="range-info">
+          <span>{{segment.label}}后自动暂停</span>
+          <button @click="cancelReplay">切回连续播放</button>
+        </div>
+        <section v-if="showQuiz && lesson.quiz" class="exercise quiz" aria-label="定格题">
+          <strong>{{lesson.quiz.prompt}}</strong>
+          <div class="options">
+            <button v-for="(option,index) in lesson.quiz.options" :key="option"
+              :aria-pressed="choice===index" @click="choice=index">{{option}}</button>
+          </div>
+          <div v-if="choice!==undefined" class="feedback">
+            <p role="status">{{choice===lesson.quiz.correct?'答对了。':'再看一下。'}}{{lesson.quiz.explanation}}</p>
+            <button class="verify" @click="verifyChoice">▶ 看动画验证</button>
+          </div>
+        </section>
         <section v-if="practice" class="exercise">
           <p>{{lesson.setup}}</p>
           <strong>{{prediction}}</strong>
@@ -171,13 +223,20 @@ onBeforeUnmount(()=>{cancelReplay();video.value?.pause()})
         <strong>讲解目录</strong>
         <button v-for="(part,i) in lesson.chapters" :key="part.time" class="part" :aria-current="i===active?'step':undefined"
           @click="jump(part.time,true)"><time>{{clock(part.time)}}</time>{{part.title}}</button>
+        <template v-if="lesson.quiz && cues.length">
+          <button class="guide" @click="startPractice">从头跟练 · 自动暂停</button>
+          <button class="checkpoint" @click="pauseForQuestion">做定格题 · 第 {{lesson.pauseStep}} 步</button>
+        </template>
         <button class="catalog-link" @click="emit('catalog')">全部微课</button>
-        <a class="download" :href="lesson.showDeck" :download="lesson.slide+'-微课放映.pptx'">放映 PPT ↓</a>
+        <a v-if="['13b','13c','13d','13f','13g','13p','15a'].includes(lesson.id)"
+          class="download" href="./lessons/file-lab.html" target="_blank" rel="noopener" @click="video?.pause()">动手实验 · 文件描述符</a>
+        <a v-if="lesson.supplement" class="download" :href="lesson.supplement.href" :download="lesson.supplement.download">精讲 PPT ↓</a>
+        <a v-else class="download" :href="lesson.showDeck" :download="lesson.slide+'-微课放映.pptx'">放映 PPT ↓</a>
         <a class="download" :href="asset+'.mp4'" :download="lesson.slide+'-'+lesson.title+'.mp4'">下载视频 ↓</a>
       </nav>
     </div>
     <div class="followup">
-      <p>{{practice?'可以把这道预测题带到提问框，继续讨论。':followup}}</p>
+      <p>{{practice?'可以把这道预测题带到提问框，继续讨论。':showQuiz?'选一个答案，再看动画验证。':followup}}</p>
       <div><button v-if="backLabel" @click="emit('back')">{{backLabel}}</button>
       <button class="ask" @click="ask">带到提问框 ↗</button></div>
     </div>
@@ -206,7 +265,15 @@ video{display:block;width:100%;aspect-ratio:16/9;max-height:calc(94dvh - 310px);
 .exercise strong{display:inline-block;margin-right:10px}
 .exercise button{color:#87efce;text-decoration:underline}
 .exercise .solution{color:#a4f3d9}
+.options{display:flex;flex-wrap:wrap;gap:9px;margin:8px 0}
+.options button{border:1px solid #74d6c4;border-radius:8px;color:#baffef;padding:6px 13px;text-decoration:none}
+.options button[aria-pressed=true]{color:#072c31;background:#94f6dd}
 .screen:fullscreen .exercise{max-height:34dvh}
+@media(min-width:901px){
+  .quizzing:not(:fullscreen) video{max-height:max(230px,calc(94dvh - 404px))}
+  .quiz{padding:10px 22px}
+  .quiz .options{display:inline-flex;margin:2px 0 5px}
+}
 @media(max-width:540px){
   header small{font-size:12px}
   .stepping{font-size:13px;padding:6px;gap:2px;justify-content:space-between}
@@ -230,6 +297,14 @@ nav strong{padding:0 10px 5px}
 .part[aria-current]{background:#d9f3eb;color:#085e53;font-weight:600}
 .part[aria-current] time{color:inherit}
 .download{font-size:14px;padding:6px 10px;text-decoration:none;color:#245abb;margin-top:0}
+.guide,.checkpoint{padding:9px 10px;text-align:left;font-size:15px}
+.guide{color:#075e52;background:#d8f3ec}
+.feedback,.range-info{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.range-info{padding:4px 15px;background:#102433;color:#b9e9dc;font-size:14px}
+.range-info button,.quiz .verify{flex:none;color:#91f5d6;text-decoration:underline}
+.quiz .verify{border-radius:8px;background:#94f6dd;color:#072c31;text-decoration:none}
+@media(max-width:700px){.feedback{align-items:flex-start;flex-direction:column}.guide{font-size:14px}}
+.checkpoint{color:#69420b;background:#fff0ca}
 .catalog-link{margin-top:auto;color:#085e53;text-align:left;padding:7px 10px}
 .followup{font-size:15px}
 .followup div{flex:none}

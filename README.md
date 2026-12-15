@@ -22,14 +22,22 @@
 
 | 微课目录 · 按章浏览或搜索 | 分步播放 · 对照三个与四个页框 |
 | --- | --- |
-| [![第 10 章的五部动画微课](docs/screenshots/catalog.png)](docs/screenshots/catalog.png) | [![先进先出页面置换的贝拉迪异常示例](docs/screenshots/lecture.png)](docs/screenshots/lecture.png) |
+| [![第 10 章微课目录示例](docs/screenshots/catalog.png)](docs/screenshots/catalog.png) | [![先进先出页面置换的贝拉迪异常示例](docs/screenshots/lecture.png)](docs/screenshots/lecture.png) |
+
+### 第 13 章 · 两个描述符会读到相同的字吗？
+
+下载并用浏览器打开[文件描述符实验](frontend/course-public/lessons/file-lab.html)。先用 `dup` 复制描述符，轮流读取两个字，再试试对同一文件分别执行两次 `open`。观察偏移量跟着哪个对象变化。
+
+[![文件描述符与打开文件的偏移量](界面预览/文件描述符实验.jpg)](界面预览/文件描述符实验.jpg)
 
 ## 教学资源
+
+[OSTEP 分章导读](课程资料/教材/OSTEP.md) · [启动与信号量](scripts/course-video/启动与信号量.md) · [课堂跟练](scripts/course-video/课堂跟练.md) · [教学复核](scripts/course-video/教学复核.md)
 
 下载整个仓库并解压，双击根目录下的 `动画微课.html` 即可离线观看。请保留 `frontend/course-public/lessons/` 的相对位置。支持按章节筛选、关键词搜索、分段跳转和课堂预测。
 
 - 16 章中文主讲义共 18 份，按课堂放映版分页，保留图表。检索文本与公开讲义页序对应，纯图片页可能没有可检索文字。
-- 80 部动画微课共 88 分 43 秒。每章 5 部，含 1 部十步推演和 2 部对照演算。配有中文字幕、[放映版 PPT](frontend/course-public/lessons/show-course.pptx) 和 [可编辑 PPT](frontend/course-public/lessons/course.pptx)。合订本共 180 页。另有[课堂图解](课件/中文修订版/课堂图解.pdf)、[技术专题与国内系统实例](课件/中文修订版/技术专题与国内系统实例.pdf)和[论文导读](课件/中文修订版/论文导读.pdf)。
+- 148 部动画微课共约 3 小时 35 分，配有 84 道定格题、中文字幕、[放映版 PPT](frontend/course-public/lessons/show-course.pptx) 和 [可编辑 PPT](frontend/course-public/lessons/course.pptx)。合订本共 276 页。另有[课堂图解](课件/中文修订版/课堂图解.pdf)、[技术专题与国内系统实例](课件/中文修订版/技术专题与国内系统实例.pdf)和[论文导读](课件/中文修订版/论文导读.pdf)。
 - [论文扩展书目](课件/中文修订版/扩展文献.csv)含 84,055 条题录。[全文入口与版本说明](课程资料/论文/来源.md)列出 893 篇论文的来源。教材、论文按原站提供的方式访问，仓库不附受限全文。
 - [内核源码与上游许可](frontend/course-public/code/NOTICE.txt) · [公开竞赛项目](frontend/src/features/course/competitions.tsv) · [知识点](frontend/src/features/course/knowledge.tsv)
 

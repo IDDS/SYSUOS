@@ -85,26 +85,6 @@ def cache(k,p):
             "填入整行，返回地址 128 处的字节","地址 129 落在刚才的范围内吗？","同一行仍然有效，第二次不必读主存"][k]
 
 
-def read_file(k,p):
-    t=stage(p)
-    window(367,412,"应用缓冲区",BLUE,528,316)
-    tag(367,374,"描述符 3    请求 4 字节",WHITE)
-    done=k==5 or k==4 and t==1
-    cellrow(367,479,["A","B",None,None] if done else [None]*4,103,G)
-    window(1226,412,"内核",G,544,316)
-    tag(1226,370,"描述符 3 → 已打开的文件" if k>=2 else "等待读取请求",G if k>=2 else SOFT,35)
-    if k>=3:
-        tag(1128,483,"页缓存",SOFT)
-        cellrow(1343,482,["A","B"],91,G)
-    if k in (1,2):flow((646,377),(933,377),t if k==1 else 1,Y)
-    if k==4:flow((934,480),(651,480),t,G,"AB")
-    if k==5:
-        flow((934,377),(651,377),t,Y)
-        tag(790,312,"返回 2",Y)
-    return ["申请长度给出读取上限","进入内核，传递描述符、地址和长度","检查打开方式和目标缓冲区",
-            "数据已经在缓存里，当前位置只剩 A、B","只覆盖缓冲区的前两个位置","实际读取 2 字节，返回值为 2"][k]
-
-
 def privilege(k,p):
     t=stage(p)
     tag(229,319,"用户态",BLUE,42)
@@ -263,7 +243,7 @@ def switch(k,p):
 
 
 SCENES={
-    "01a":(boot,3),"01b":(cache,5),"02a":(read_file,5),"02b":(privilege,5),
+    "01a":(boot,3),"01b":(cache,5),"02b":(privilege,5),
     "03a":(keyboard,4),"03b":(tick,5),"04a":(fork,5),"04b":(pipe,1),
     "05a":(stacks,4),"05b":(switch,2)
 }
@@ -279,197 +259,6 @@ def draw(key,k,p,poster):
     assert b.label(result,47,WHITE,b.KAI).width<1490, (key,k)
     text(800,690,result,47,G if k==5 else WHITE,p=stage(p,.43,.86))
     mark(692,735,216,Y,stage(p,.80,.98))
-
-
-def flash(k,p):
-    t=stage(p)
-    updated=k>3 or k==3 and t==1
-    new_written=k>2 or k==2 and t==1
-    erased=k==5 and p>.83
-    tag(264,291,"主机逻辑块",SOFT)
-    tile(264,426,"块 7",BLUE,300,116,46)
-    tag(785,291,"控制器映射",SOFT)
-    tile(785,426,"7 → 9" if updated else "7 → 2",G if updated else BLUE,297,116,49)
-    flow((435,426),(615,426),1,Y)
-    if k==2:
-        arrow([(264,505),(264,550),(1125,550)],t,G)
-    for j,y in enumerate([335,549]):
-        x=1319
-        if j==0:
-            label="页 2 已擦除" if erased else "页 2 已失效" if updated else "页 2 旧数据"
-            c=DIM if updated else BLUE
-        else:
-            label="页 9 新数据" if new_written else "页 9 空闲"
-            c=G if new_written else SOFT
-        tile(x,y,label,c,356,110,38)
-    arrow([(952,426),(1032,426),(1032,549 if updated else 335),(1122,549 if updated else 335)],1,Y)
-    if k==5:tag(1319,445,"回收原擦除块",SOFT,30)
-    return ["应用继续使用逻辑块号 7","映射表将块 7 指向物理页 2","先写空闲页 9，原映射仍保留",
-            "写好后再更新映射","旧页失效，不能单独擦除","保留其他有效数据后，再擦除整个旧块"][k]
-
-
-def dma(k,p):
-    t=stage(p)
-    b.cpu(262,398,"…")
-    box(170,401,184,44,DEEP,None,5)
-    tag(262,423,["准备","设置","并行工作","并行工作","应答","同步"][k],G,29)
-    b.disk(797,398)
-    tag(262,550,["准备缓冲区","提交请求","可执行其他任务","执行其他任务","处理完成中断","检查并同步"][k],BLUE)
-    tag(797,550,"设备",SOFT)
-    tag(1309,277,"内存缓冲区",SOFT)
-    tile(1309,406,None,BLUE,408,138)
-    portion=0 if k<2 else stage(p,.22,.79) if k==2 else 1
-    for i in range(8):
-        box(1128+46*i,365,39,82,G if portion*8>=i+1 else DIM,None,4)
-    tag(1309,551,"可使用" if k==5 and t==1 else "尚未交给应用",G if k==5 and t==1 else SOFT,35)
-    if k==1:flow((432,398),(651,398),t,Y)
-    if k==2:flow((944,398),(1085,398),t,G)
-    if k==4:flow((651,398),(432,398),t,Y)
-    if k==5:mark(1160,605,298,G,t)
-    return ["准备 4096 字节，确保设备能够访问","设置设备地址、方向和长度","设备把数据直接写入缓冲区",
-            "即使内存已有数据，也要等待完成确认","中断只传通知，数据已在内存里","确认状态，按平台要求同步后才能使用"][k]
-
-
-def polling(k,p):
-    t=stage(p)
-    for j,name in enumerate(["忙轮询","中断通知"]):
-        y=327+j*204
-        ready=k>=j*3
-        tag(189,y,name,WHITE if ready else DIM,40)
-        line(370,y,1455,y,DIM,3)
-        if not ready:continue
-        if j==0:
-            for n in range(3):
-                if k<n:break
-                x=479+n*370
-                val=1 if n==2 else 0
-                tile(x,y,"查状态  "+str(val),G if val else BLUE,231,98,36)
-                if n:flow((x-239,y),(x-129,y),t if k==n else 1,Y)
-                if k==n:mark(x-100,y+71,200,Y,t)
-        else:
-            tile(634,y,"处理器先做其他事",BLUE,520,98,39)
-            if k>=4:
-                flow((922,y),(1161,y),t if k==4 else 1,Y)
-                tile(1323,y,"完成中断",G,274,98,35)
-    return ["驱动发出请求，读到 0","仍然是 0，继续查询","第三次读到 1，开始处理",
-            "同一个请求，换成完成中断","设备就绪时通知处理器","比较等待开销与中断开销，再选策略"][k]
-
-
-def path_lookup(k,p):
-    t=stage(p)
-    tag(800,260,"/os/notes" if k<5 else "notes",WHITE,45)
-    for j,(x,name) in enumerate([(255,"根目录 /"),(800,"目录 os"),(1345,"文件 notes")]):
-        available=k>=(0,1,3)[j]
-        if k==5 and j==0:continue
-        if available:
-            b.folder(x,405)
-            if j<2:
-                box(x-60,410,120,43,Y,None,2)
-                tag(x,430,"目录",b.INK,34)
-        else:tile(x,404,"?",DIM,150,126)
-        tag(x,541,name,BLUE if available else DIM,39)
-    if 1<=k<5:flow((354,410),(698,410),t if k==1 else 1,Y,"os")
-    if k==2:tag(800,610,"检查目录搜索权限",Y,34)
-    if k>=3:flow((904,410),(1245,410),t if k==3 else 1,Y)
-    if k>=4:tag(1345,610,"索引节点 18",G,34)
-    if k==5:
-        tag(336,402,"从工作目录开始",Y,39)
-        arrow([(555,410),(699,410)],t,Y)
-        tag(800,611,"假设工作目录为 /os",SOFT,32)
-    return ["从进程看到的根目录出发","先查找目录项 os","确认可以继续查找","进入 os，再查找 notes",
-            "名字指向索引节点，文件内容另行存储","换个工作目录，相对路径的结果可能改变"][k]
-
-
-def offset(k,p):
-    t=stage(p)
-    tile(240,338,"描述符 3",BLUE,307,90,41)
-    tag(850,249,"打开文件描述",SOFT,36)
-    if k>=1:
-        flow((414,338),(631,338),t if k==1 else 1,Y)
-        pos=[0,0,int(2*t),2,2+int(3*t),5][k]
-        tile(846,338,"偏移 "+str(pos),G,392,90,41)
-        tag(1342,337,"下一次从这里读",SOFT,34)
-    if k<5:
-        tag(244,516,"字节位置",SOFT)
-        for i in range(6):
-            x=492+i*173
-            read=k>=1 and i<pos
-            tile(x,514,i if i<5 else "…",G if read else BLUE,143,81)
-            if k>=1 and pos==i:arrow([(x,416),(x,459)],1,Y)
-    else:
-        tile(240,534,"再次打开",BLUE,307,90,40)
-        flow((414,534),(631,534),t,Y)
-        tile(846,534,"偏移 0",BLUE,392,90,41)
-        tag(1342,534,"独立的打开文件描述",SOFT,33)
-    return ["打开普通文件，返回整数 3","文件描述符指向保存偏移的对象","读完位置 0、1，偏移前进到 2",
-            "没有重新定位，下一次从 2 开始","再读 3 字节，新的偏移为 5","独立打开，两个偏移互不影响"][k]
-
-
-def indexed(k,p):
-    t=stage(p)
-    tag(455,289,"一个索引块",BLUE,39)
-    tag(1345,289,"数据块",G,39)
-    tile(362,425,None,BLUE,552,145)
-    cellrow(362,425,[0,1,2,"…",1023],103,BLUE,1 if k>=4 else -1)
-    tag(362,559,"每项 4 字节" if k else "索引项编号",SOFT,35)
-    for i in range(4):
-        x=1043+i*124
-        tile(x,425,[0,1,"…",1023][i],Y if i==1 and k>=4 else G,116,136,34)
-    tag(1225,559,"每块 4096 字节",SOFT,35)
-    if 2<=k<4:flow((660,425),(961,425),t if k==2 else 1,Y)
-    if k>=4:
-        tag(805,328,"偏移 5000",Y)
-        if k==5:
-            arrow([(259,340),(259,236),(1167,236),(1167,336)],t,Y)
-            tag(806,440,"块内 904",Y)
-    return ["只考虑一层索引，不计额外开销","一个索引块有 4096 字节","4096 ÷ 4 = 1024 个指针",
-            "1024 × 4096 = 4194304 字节","从 0 开始编号，5000 落在哪一块？","5000 = 1 × 4096 + 904"][k]
-
-
-def journal(k,p):
-    t=stage(p)
-    tag(245,267,"内存中的更新",BLUE)
-    tag(800,267,"持久化日志",Y)
-    tag(1355,267,"目标位置",G)
-    for j,name in enumerate(["目录项","分配信息"]):
-        y=377+j*119
-        tile(245,y,name if k in (0,1,3) else "已丢失",BLUE if k in (0,1,3) else SOFT,320,87,40)
-        present=k>=3 or k in (1,2) and (j==0 or k==1 and t==1)
-        tile(800,y,name if present else "—",Y if present else DIM,330,87,38)
-        applied=k==5 or k==4 and t==1
-        tile(1355,y,"已写回" if applied else "旧值",G if applied else SOFT,287,87,38)
-        if k==1:flow((421,y),(616,y),stage(p,.02+j*.4,.42+j*.4),G)
-        if k==4:flow((989,y),(1192,y),t,G)
-    if k>=2:
-        committed=k>=4 or k==3 and t==1
-        tag(800,606,"有效提交记录" if committed else "尚未提交",G if committed else RED,38)
-    return ["一次创建涉及多处元数据","先写重做日志，暂不写回","若只写了一部分就断电，恢复时跳过",
-            "另一种情况：日志和提交记录都已持久化","若此时断电，恢复程序可以重放","元数据恢复后，文件内容仍取决于写入策略"][k]
-
-
-def links(k,p):
-    t=stage(p)
-    count=[1,1+int(t==1),2,2-int(t==1),1-int(t==1),0][k]
-    left=k<3 or k==3 and t<1
-    right=k>=1 and (k<4 or k==4 and t<1)
-    for j,linked in enumerate([left,right]):
-        x=272+j*1056
-        name="名字"+("甲","乙")[j]
-        tile(x,330,name if linked else "尚未创建" if not k else "已删除",BLUE if linked else DIM,310,93,40)
-        if linked:
-            flow((x+172*(1-2*j),330),(582+436*j,330),t if k==j else 1,Y)
-    tile(800,330,"索引节点 18",G,393,100,44)
-    tag(800,456,"硬链接计数  "+str(count),Y,43)
-    if k<4:
-        if k>=2:
-            tag(800,569,"两项共用一份数据" if k==2 else "仍可通过乙打开",G,37)
-    else:
-        held=k==4 or t<1
-        tile(272,553,"打开引用" if held else "已关闭",G if held else DIM,310,90,38)
-        if held:arrow([(446,553),(553,553),(553,397),(659,397)],1,G)
-        tag(1092,553,"仍可访问数据" if held else "空间可以回收",G,40)
-    return ["目录项甲指向节点 18","同一文件系统中，乙也指向节点 18","修改同一份内容，无须复制文件",
-            "删掉甲，计数降到 1","先打开乙，再删除最后一个名字","最后一个名字和引用都消失，才可回收"][k]
 
 
 def extents(k,p):
@@ -540,7 +329,5 @@ def vm(k,p):
 
 
 SCENES.update({
-    "11b":(flash,4),"12a":(dma,2),"12b":(polling,5),"13a":(path_lookup,4),
-    "13b":(offset,4),"14a":(indexed,5),"14b":(journal,4),"15a":(links,4),
     "15b":(extents,4),"16a":(readonly,4),"16b":(vm,5)
 })

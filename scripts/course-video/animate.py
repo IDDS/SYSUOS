@@ -5,6 +5,7 @@ from PIL import Image, ImageDraw
 import board as b
 import traces
 import walkthroughs
+import details
 from board import text, line, WHITE, SOFT, G, DIM, SANS, KAI
 from lesson import RATE, clip
 from series import stories
@@ -24,6 +25,15 @@ def caption(line):
 def frame(key,item,k,p,progress,poster=False):
     b.im=b.paper.copy();b.d=ImageDraw.Draw(b.im)
     said=item["steps"][k][2]
+    if "columns" in item:
+        from deep import draw
+        draw(key,item,k,p,progress,poster)
+        if not poster:caption(said)
+        return b.im
+    if key in details.DIAGRAMS or key[-1] in "fghijklmno":
+        details.draw(key,item,k,p,progress,poster)
+        if not poster:caption(said)
+        return b.im
     text(148,50,"第 "+str(item["number"])+" 章",36,SOFT,SANS)
     line(256,32,256,69,DIM,2)
     section=item["sections"][k//2]
@@ -62,12 +72,15 @@ def render(key,item):
     with wave.open(key+".wav","wb") as audio:
         audio.setparams((1,2,RATE,0,"NONE","uncompressed"))
         for k,((_,state,said,*_),pcm,n) in enumerate(zip(item["steps"],raw,lengths)):
-            if k%2==0:chapters.append(dict(time=round(start/FPS,3),title=item["sections"][k//2]))
+            stride=item.get("stride",2)
+            if k%stride==0:chapters.append(dict(time=round(start/FPS,3),title=item["sections"][k//stride]))
             captions.append(f"{clock(start)} --> {clock(start+n)}\n{said}\n")
             start+=n
             audio.writeframes(pcm+bytes(n*RATE*2//FPS-len(pcm)))
     out.with_suffix(".vtt").write_text("\n".join(captions))
-    frame(key,item,0,1,0,True).resize((800,450),Image.Resampling.LANCZOS).save(out.with_suffix(".webp"),quality=91)
+    from focus import POSTERS
+    poster_step=item["example"]["pauseStep"]-1 if "columns" in item else POSTERS.get(key,5 if key[-1] in "fghijklmno" else 0)
+    frame(key,item,poster_step,1,0,True).resize((800,450),Image.Resampling.LANCZOS).save(out.with_suffix(".webp"),quality=91)
     command=["ffmpeg","-v","error","-nostdin","-y","-f","rawvideo","-pix_fmt","rgb24","-s","1600x900","-r",str(FPS),
              "-i","pipe:0","-i",key+".wav","-vf","scale=1280:720:flags=bicubic","-pix_fmt","yuv420p",
              "-c:v","libx264","-preset","veryfast","-crf","22","-g","72","-threads","3",
