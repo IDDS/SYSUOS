@@ -6,7 +6,7 @@ const emit=defineEmits<{close:[],video:[id:string]}>()
 const selected=shallowRef(props.start)
 const unit=computed(()=>units.find(row=>row.number===selected.value)!)
 const query=shallowRef('')
-const keyword=computed(()=>query.value.trim().toLowerCase())
+const keyword=computed(()=>query.value.trim().toLowerCase().replace(/hello\s*world/g,'hello world'))
 const detailCount=lessons.filter(v=>v.focus).length
 const quizCount=lessons.filter(v=>v.quiz).length
 const series=['系统启动','信号量与 PV','核心微课',...supplements.map(s=>s.name)].map(name=>({
@@ -23,7 +23,8 @@ const courseSeries=computed(()=>{
 })
 const supplement=computed(()=>supplements.find(s=>courseSeries.value?.name===s.name || (!keyword.value && s.chapters.includes(unit.value.number))))
 const videos=computed(()=>courseSeries.value?.videos ?? (keyword.value ? lessons.filter(v=>
-  [v.title,v.topic,v.series,v.series?.endsWith('精讲')?'OSTEP':'',v.slide,v.setup,v.question,v.focus?'细节推演':'',v.quiz?'定格题':'',v.quiz?.prompt,...(v.focus??[]),...v.chapters.map(c=>c.title)]
+  [v.title,v.topic,v.series,v.series?.endsWith('精讲')?'OSTEP':'',v.slide,v.setup,v.question,v.focus?'细节推演':'',v.quiz?'定格题':'',v.quiz?.prompt,...(v.focus??[]),...v.chapters.map(c=>c.title),
+    v.id==='01v'?'strace clone ioctl wait4 execve openat read mmap close mprotect puts syscall exit_group ELF 伪终端 寄存器':'']
     .join(' ').toLowerCase().includes(keyword.value)
 ) : unit.value.videos))
 function choose(number:number){
@@ -62,9 +63,14 @@ onMounted(()=>chapters.value?.querySelector('[aria-current]')?.scrollIntoView({b
         <button v-for="s in series" :key="s.name" :aria-pressed="courseSeries?.name===s.name"
           @click="query=courseSeries?.name===s.name?'':s.name">{{s.name}} · {{s.videos.length}} 部</button>
         <a v-if="supplement" :href="supplement.href" :download="supplement.download">{{supplement.name}} PPT ↓</a>
+        <template v-if="courseSeries?.name==='核心微课'">
+          <a href="./lessons/core.pptx" download>48 讲 PPT ↓</a>
+          <a href="./lessons/core.pdf" target="_blank" rel="noopener">查看 PDF</a>
+        </template>
       </div>
       <p v-if="keyword" class="found" role="status">{{videos.length ? '找到 '+videos.length+' 部微课' : '未找到相关微课，请换个关键词或选择章节。'}}</p>
       <h3 v-else>第 {{unit.number}} 章 · {{unit.name}}</h3>
+      <a v-if="!keyword" class="core-link" :href="'./lessons/core-'+String(unit.number).padStart(2,'0')+'.pptx'" download>本章核心微课 · 可编辑 PPT ↓</a>
       <div class="videos">
         <button v-for="v in videos" :key="v.id" class="play-lesson" :data-lesson="v.id" @click="emit('video',v.id)">
           <span class="poster"><img :loading="keyword?'lazy':'eager'" :src="'./lessons/'+v.id+'.webp'" alt=""/><time>▶　{{clock(Math.round(v.duration))}}</time></span>

@@ -20,7 +20,8 @@ export const lessons=rows.map(row=>{
     ...example.quiz,
     prompt:"prompt" in example.quiz ? example.quiz.prompt : focus![Math.floor((example.pauseStep-1)/2)]
   } : undefined
-  return {...row,...example,supplement:supplements.find(s=>s.name===row.series),quiz,focus,pauseStep,extension,showDeck:'./lessons/show-unit-'+first.id+'.pptx',deck:'./lessons/unit-'+first.id+'.pptx'}
+  const coreDeck=row.series==='核心微课'?'./lessons/core-'+row.id.slice(0,2)+'.pptx':undefined
+  return {...row,...example,coreDeck,supplement:supplements.find(s=>s.name===row.series),quiz,focus,pauseStep,extension,showDeck:'./lessons/show-unit-'+first.id+'.pptx',deck:'./lessons/unit-'+first.id+'.pptx'}
 })
 export type Lesson=typeof lessons[number]
 export const units=Array.from(new Set(lessons.map(item=>item.number)),number=>{

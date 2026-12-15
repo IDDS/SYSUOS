@@ -2,7 +2,7 @@
 import {useDialogMove} from './useDialogMove'
 import {lessons} from './lessons'
 import {computed, nextTick, ref, shallowRef, useTemplateRef, watch} from 'vue'
-import {topics, systems, topicChapter, quizPrompt} from './knowledge'
+import {topics, systems, topicChapter, quizPrompt, coreTopics, helloSections} from './knowledge'
 import {chapters, concepts, prerequisites, relationNote, relations} from './courseGraph'
 import {works} from './competitions'
 import ContestGallery from './ContestGallery.vue'
@@ -12,7 +12,7 @@ import ConceptRoute from './ConceptRoute.vue'
 import {topicId,type StudyDay} from './studyPlan'
 
 const props=defineProps<{visible:boolean,chapters:string[],initialTopic?:string,initialSource?:boolean,days:StudyDay[],teacher:boolean}>()
-const emit=defineEmits<{explore:[id:string],close:[],ask:[question:string,chapter:string],books:[topic:string],download:[],video:[id:string]}>()
+const emit=defineEmits<{explore:[id:string],close:[],ask:[question:string,chapter:string],books:[topic:string],download:[],video:[id:string,start?:number|'quiz']}>()
 const {moved,isMobile,center,startDrag,move,endDrag,moveKey}=useDialogMove(700,()=>props.visible)
 const history=ref([concepts.get(props.initialTopic || '')?.name || '系统概述'])
 const cursor=shallowRef(0)
@@ -32,9 +32,9 @@ function switchMode(name:string){
 }
 const search=shallowRef('')
 const chapter=shallowRef(0)
-const term=computed(()=>search.value.trim().toLowerCase())
+const term=computed(()=>search.value.trim().toLowerCase().replace(/hello\s*world/g,'hello world'))
 const matches=computed(()=>topics.filter(t=>(!chapter.value || t.ch===chapter.value)
-  && (t.name+t.explanation).toLowerCase().includes(term.value))
+  && [t.name,t.explanation,t.question,coreTopics.get(t.name)?.aliases].join(' ').toLowerCase().includes(term.value))
   .sort((a,b)=>Number(b.name.toLowerCase().startsWith(term.value))-Number(a.name.toLowerCase().startsWith(term.value))))
 const related=computed(()=>works.filter(w=>w.topics.includes(active.value.name)))
 const gallery=ref({track:'',year:0,topic:'',search:''})
@@ -43,8 +43,17 @@ function showRelated(){
   switchMode('竞赛作品')
 }
 const target=computed(()=>topicChapter(active.value,props.chapters))
-const relatedVideos=computed(()=>lessons.filter(v=>v.slide===target.value || v.topic===active.value.name ||
-  (v.id==='fault' && ['页表','页框','TLB'].includes(active.value.name))))
+const exercise=computed(()=>coreTopics.get(active.value.name))
+const section=computed(()=>helloSections.get(active.value.name))
+const focused=computed(()=>lessons.find(v=>v.id===(section.value!==undefined?'01v':exercise.value?.id)))
+const relatedVideos=computed(()=>{
+  if(focused.value)return []
+  const name=active.value.name
+  const advanced=topics.filter(t=>t.parent===name).map(t=>coreTopics.get(t.name)?.id)
+  const exact=lessons.filter(v=>v.topic===name || advanced.includes(v.id) ||
+    (v.id==='fault' && ['页表','页框','TLB','缺页异常'].includes(name)))
+  return exact.length?exact:lessons.filter(v=>v.slide===target.value)
+})
 const list=useTemplateRef<HTMLElement>('list')
 const viewport=useTemplateRef<HTMLElement>('viewport')
 const panel=useTemplateRef<HTMLElement>('panel')
@@ -141,6 +150,12 @@ defineExpose({visit,focusBooks:()=>books.value?.focus()})
           <h2>{{active.name}}</h2>
           <p>{{active.explanation}}</p>
           <div class="challenge"><strong>想一想</strong>{{active.question}}</div>
+          <div class="practice" v-if="focused">
+            <p v-if="exercise">{{exercise.setup}}</p>
+            <button class="watch-video" @click="emit('video',focused.id,section)">▶ {{section===undefined?focused.title:'Hello World · '+focused.chapters[section].title}}</button>
+            <button @click="emit('video',focused.id,'quiz')">{{exercise?'做定格题':'定格题 · 写入与显示'}}</button>
+            <a v-if="focused.coreDeck" :href="focused.coreDeck" download>本章核心 PPT ↓</a>
+          </div>
           <div class="actions">
             <button @click="ask(false)">结合课件问小核</button>
             <button @click="ask(true)">考考我</button>
@@ -234,6 +249,9 @@ h2{font-size:24px;line-height:1.4;margin:7px 0 10px}
 .detail p,.listing p,.overview p{line-height:1.85;font-size:15px}
 .challenge{background:#ebf8f6;color:#194b4d}
 .challenge strong{color:#087369}
+.practice{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.practice button{padding:9px 10px;color:#1754af;background:#edf4ff;font-size:14px;line-height:1.5}
+.practice .watch-video{width:100%;background:#ddf6ef;color:#076557;text-align:left}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .actions button{font-size:14px;padding:9px 3px}
 .actions button:first-child{background:#265bcf;color:#fff;grid-column:1/-1}

@@ -25,6 +25,11 @@ def caption(line):
 def frame(key,item,k,p,progress,poster=False):
     b.im=b.paper.copy();b.d=ImageDraw.Draw(b.im)
     said=item["steps"][k][2]
+    if key=="01v":
+        from hello_world import draw
+        draw(k,item,p,progress,poster)
+        if not poster:caption(said)
+        return b.im
     if "columns" in item:
         from deep import draw
         draw(key,item,k,p,progress,poster)
@@ -81,6 +86,7 @@ def render(key,item):
     from focus import POSTERS
     poster_step=item["example"]["pauseStep"]-1 if "columns" in item else POSTERS.get(key,5 if key[-1] in "fghijklmno" else 0)
     if key.endswith(("s","t","u")):poster_step=2
+    if key=="01v":poster_step=27
     frame(key,item,poster_step,1,0,True).resize((800,450),Image.Resampling.LANCZOS).save(out.with_suffix(".webp"),quality=91)
     command=["ffmpeg","-v","error","-nostdin","-y","-f","rawvideo","-pix_fmt","rgb24","-s","1600x900","-r",str(FPS),
              "-i","pipe:0","-i",key+".wav","-vf","scale=1280:720:flags=bicubic","-pix_fmt","yuv420p",

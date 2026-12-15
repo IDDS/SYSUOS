@@ -16,7 +16,8 @@ MEDIA = Path("frontend/course-public/lessons")
 
 def seconds(value):
     h, m, s = value.split(":")
-    return int(h) * 3600 + int(m) * 60 + float(s)
+    # WebVTT timestamps and chapter markers both use millisecond precision.
+    return round(int(h) * 3600 + int(m) * 60 + float(s), 3)
 
 
 def check_lesson(video, scripts):
@@ -55,7 +56,7 @@ def check_lesson(video, scripts):
 def main():
     rows = json.loads((DATA / "lessons.json").read_text())
     scripts = stories()
-    assert Counter(v["number"] for v in rows) == {n: 10 + {1:4, 4:1, 5:1, 7:11, 8:2, 9:2, 10:2, 11:2, 12:2, 13:2, 14:2, 15:3, 16:2}.get(n,0) for n in range(1,17)}
+    assert Counter(v["number"] for v in rows) == {n: 10 + {1:5, 4:1, 5:1, 7:11, 8:2, 9:2, 10:2, 11:2, 12:2, 13:2, 14:2, 15:3, 16:2}.get(n,0) for n in range(1,17)}
     assert {v["id"] for v in rows} == set(scripts) | {"fault"} == set(json.loads((DATA / "cases.json").read_text()))
     units = {}
     for v in rows:

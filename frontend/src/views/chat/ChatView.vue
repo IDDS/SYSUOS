@@ -133,10 +133,12 @@ function paperConcept(name:string,source:boolean){
 }
 const currentVideo=shallowRef(lessons[0])
 const videoOrigin=shallowRef<'graph'|'library'>()
-function openVideo(id:string){
+const videoStart=shallowRef<number|'quiz'>()
+function openVideo(id:string,start?:number|'quiz'){
   const video=lessons.find(item=>item.id===id)
   if(!video)return
   currentVideo.value=video
+  videoStart.value=start
   videoOrigin.value=panel.value==='graph'||panel.value==='library'?panel.value:undefined
   stopSpeaking()
   open('video')
@@ -1027,7 +1029,7 @@ watch(isMobile,()=>{desktopSessionPanelOpen.value=false; mobileSessionOpen.value
     <dialog ref="drawer" :class="panel" :aria-label="panel?panels[panel]:undefined" @close="panel=undefined;focusedAnswer=undefined" @click.self="drawer?.close()">
       <div class="drawer-inside">
         <LessonCatalog v-if="panel==='catalog'" :start="currentVideo.number" @video="openVideo" @close="drawer?.close()"/>
-        <VideoLesson v-if="panel==='video'" :key="currentVideo.id" :lesson="currentVideo" @ask="lessonQuestion"
+        <VideoLesson v-if="panel==='video'" :key="currentVideo.id" :lesson="currentVideo" :start="videoStart" @ask="lessonQuestion"
           :back-label="videoOrigin==='graph'?'返回图谱':videoOrigin==='library'?'返回课件':''"
           @close="drawer?.close()" @catalog="open('catalog')" @back="panel=videoOrigin"/>
         <AnswerReader v-if="panel==='answer' && focusedAnswer" :message="focusedAnswer"

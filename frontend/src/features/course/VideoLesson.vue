@@ -3,7 +3,7 @@ import {computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef} from '
 import {traceQuestions} from './traceQuestions'
 import {clock,type Lesson} from './lessons'
 
-const {lesson,backLabel}=defineProps<{lesson:Lesson,backLabel:string}>()
+const {lesson,backLabel,start}=defineProps<{lesson:Lesson,backLabel:string,start?:number|'quiz'}>()
 const emit=defineEmits<{close:[],back:[],catalog:[],ask:[text:string]}>()
 const asset='./lessons/'+lesson.id
 const lab=computed(()=>{
@@ -23,6 +23,27 @@ const speed=shallowRef(1)
 const elapsed=shallowRef(0)
 const cues=shallowRef<VTTCue[]>([])
 const step=computed(()=>cues.value.reduce((i,cue,j)=>cue.startTime<=elapsed.value?j:i,0))
+const traceReady=shallowRef(false)
+const showCalls=shallowRef(true)
+const selectedCall=shallowRef<{step:number,code:string,who:string,call:string}|null>(null)
+const tracing=computed(()=>traceReady.value && cues.value.length>0 && showCalls.value)
+const call=computed(()=>tracing.value && selectedCall.value?.step===step.value+1?selectedCall.value:null)
+function inspectCall(event:CustomEvent<number>){
+  practice.value=false
+  choice.value=undefined
+  showStep(event.detail-1)
+}
+async function loadTrace(){
+  // Share the data and rendering with the standalone file:// course.
+  const url=new URL('./lessons/hello-trace.js',document.baseURI).href
+  try{
+    await import(/* @vite-ignore */ url)
+    traceReady.value=!!customElements.get('os-call-trace')
+  }catch{
+    // An older static media directory still supports normal chapter playback.
+    traceReady.value=false
+  }
+}
 const cue=computed(()=>cues.value[step.value]?.text)
 const practice=shallowRef(false)
 const choice=shallowRef<number>()
@@ -95,6 +116,11 @@ const trace=traceQuestions[lesson.id]
 const prediction=lesson.id==='10b'?'把 LRU 换成先进先出（FIFO），同样的序列会缺页几次？':lesson.question
 const followup=computed(()=>{
   if(lesson.quiz && lesson.pauseStep===step.value+1)return lesson.quiz.prompt
+  if(call.value){
+    if(call.value.call==='syscall')return '进入内核前，为什么 RAX 和 RDI 都是 1？返回后哪个寄存器发生了变化？'
+    if(call.value.call==='wait4')return '第 12 步和第 36 步的 wait4 是什么关系？进程号和退出码分别在哪里？'
+    return '请结合第 '+call.value.step+' 步的 '+call.value.call+' 解释调用者、参数和结果，以及它对下一步的影响。'
+  }
   if(lesson.focus)return lesson.focus[active.value]
   if(/[de]$/.test(lesson.id)){
     if(step.value===7)return prediction
@@ -103,7 +129,7 @@ const followup=computed(()=>{
       ? '“'+label+'”开始时，上下两行分别表示什么？下一步会发生什么变化？'
       : '请根据“'+label+'”这一步的数值和状态，解释两行之间的关系。'
   }
-  if(lesson.id.endsWith('c') || lesson.series){
+  if(lesson.id.endsWith('c') || lesson.series || lesson.id==='01v'){
     const title=lesson.chapters[active.value].title
     if(step.value===cues.value.length-1)return prediction
     if(lesson.series==='系统综合精讲')return `在“${title}”中，当前画面给出了哪些条件？请先让我预测改变一个条件后结果会怎样，再带我逐步验证。`
@@ -123,9 +149,19 @@ function update(){
   elapsed.value=video.value.currentTime
   if(!cues.value.length)loadCaptions()
 }
+let pendingStart=start
+function openAtStart(){
+  if(!video.value || !video.value.readyState || pendingStart===undefined)return
+  if(pendingStart==='quiz' && !cues.value.length)return
+  const target=pendingStart
+  pendingStart=undefined
+  if(target==='quiz')pauseForQuestion()
+  else jump(lesson.chapters[target]?.time ?? 0,true)
+}
 function loadCaptions(){
   const track=video.value?.textTracks[0]
   if(track?.cues?.length)cues.value=Array.from(track.cues) as VTTCue[]
+  openAtStart()
 }
 async function play(){
   practice.value=false
@@ -149,7 +185,7 @@ function jump(seconds:number,resume=false){
 function ask(){
   video.value?.pause()
   if(practice.value)emit('ask',lesson.setup+prediction)
-  else if(trace || lesson.quiz || /[cde]$/.test(lesson.id))emit('ask',[lesson.title,lesson.setup,cue.value,followup.value].filter(Boolean).join('\n'))
+  else if(trace || lesson.quiz || /[cde]$/.test(lesson.id))emit('ask',[lesson.title,lesson.setup,cue.value,call.value?.who,call.value?.code,followup.value].filter(Boolean).join('\n'))
   else emit('ask',followup.value)
 }
 async function fullscreen(){
@@ -159,8 +195,10 @@ async function fullscreen(){
   else el?.webkitEnterFullscreen?.()
 }
 onMounted(()=>{
+  if(lesson.id==='01v')void loadTrace()
   if(video.value?.textTracks[0])video.value.textTracks[0].mode='hidden'
-  void play()
+  if(start===undefined)void play()
+  else loadCaptions()
 })
 onBeforeUnmount(()=>{cancelReplay();video.value?.pause()})
 </script>
@@ -171,10 +209,10 @@ onBeforeUnmount(()=>{cancelReplay();video.value?.pause()})
       <div><small>{{lesson.slide.replace('-part1','（上）').replace('-part2','（下）')}}<span v-if="trace"> · 资料库课件第 {{trace.pages}} 页</span></small><h2>{{lesson.title}}</h2></div>
       <button class="dismiss" aria-label="关闭视频" @click="emit('close')">×</button>
     </header>
-    <div class="body">
+    <div class="body" :class="{walkthrough:lesson.id==='01v'}">
       <section ref="screen" class="screen" :class="{quizzing:showQuiz}">
         <video ref="video" playsinline preload="metadata" :aria-label="lesson.title"
-          :src="asset+'.mp4'" :poster="asset+'.webp'" @click="toggle" @timeupdate="update" @seeked="update"
+          :src="asset+'.mp4'" :poster="asset+'.webp'" @loadedmetadata="openAtStart" @click="toggle" @timeupdate="update" @seeked="update"
           @play="playing=true;monitor()" @pause="playing=false;update()" @ended="playing=false" @error="error=true">
           <track :src="asset+'.vtt'" kind="metadata" srclang="zh" label="中文讲解" default @load="loadCaptions"/>
         </video>
@@ -227,10 +265,18 @@ onBeforeUnmount(()=>{cancelReplay();video.value?.pause()})
         </section>
       </section>
       <div v-if="!practice" class="caption">{{cue || lesson.chapters[active].title}}</div>
-      <nav aria-label="微课分段">
-        <strong>讲解目录</strong>
-        <button v-for="(part,i) in lesson.chapters" :key="part.time" class="part" :aria-current="i===active?'step':undefined"
-          @click="jump(part.time,true)"><time>{{clock(part.time)}}</time>{{part.title}}</button>
+      <nav aria-label="微课分段" :class="{tracing}">
+        <div v-if="traceReady && cues.length" class="trace-switch" role="group" aria-label="切换讲解视图">
+          <button :aria-pressed="!showCalls" @click="showCalls=false">讲解目录</button>
+          <button :aria-pressed="showCalls" @click="showCalls=true">系统调用</button>
+        </div>
+        <strong v-else>讲解目录</strong>
+        <component v-if="tracing" :is="'os-call-trace'" class="calls" :step="step+1"
+          @inspect="inspectCall" @callcontext="selectedCall=$event.detail"/>
+        <template v-else>
+          <button v-for="(part,i) in lesson.chapters" :key="part.time" class="part" :aria-current="i===active?'step':undefined"
+            @click="jump(part.time,true)"><time>{{clock(part.time)}}</time>{{part.title}}</button>
+        </template>
         <template v-if="lesson.quiz && cues.length">
           <button class="guide" @click="startPractice">从头跟练 · 自动暂停</button>
           <button class="checkpoint" @click="pauseForQuestion">做定格题 · 第 {{lesson.pauseStep}} 步</button>
@@ -238,7 +284,9 @@ onBeforeUnmount(()=>{cancelReplay();video.value?.pause()})
         <button class="catalog-link" @click="emit('catalog')">全部微课</button>
         <a v-if="lab" class="download" :href="'./lessons/'+lab.file" target="_blank" rel="noopener" @click="video?.pause()">动手实验 · {{ lab.title }}</a>
         <a v-if="lesson.supplement" class="download" :href="lesson.supplement.href" :download="lesson.supplement.download">精讲 PPT ↓</a>
-        <a v-else class="download" :href="lesson.showDeck" :download="lesson.slide+'-微课放映.pptx'">{{lesson.series==='核心微课'?'本章放映 PPT':'放映 PPT'}} ↓</a>
+        <a v-else-if="lesson.coreDeck" class="download" :href="lesson.coreDeck" download>本章核心 PPT ↓</a>
+        <a v-else-if="lesson.id==='01v'" class="download" href="./lessons/hello.pptx" download>系统调用 PPT ↓</a>
+        <a v-else class="download" :href="lesson.showDeck" :download="lesson.slide+'-微课放映.pptx'">放映 PPT ↓</a>
         <a class="download" :href="asset+'.mp4'" :download="lesson.slide+'-'+lesson.title+'.mp4'">下载视频 ↓</a>
       </nav>
     </div>
@@ -299,6 +347,19 @@ time{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .caption{display:none}
 nav{display:flex;flex-direction:column;gap:5px;background:#f5f8fd;padding:15px 12px}
 nav strong{padding:0 10px 5px}
+.trace-switch,.calls{grid-column:1/-1;min-width:0}
+.trace-switch{display:flex;gap:3px;padding:3px;border-radius:10px;background:#e4edf6;margin-bottom:5px}
+.trace-switch button{flex:1;padding:7px 0;font-size:15px;color:#415775}
+.trace-switch button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #0f32411a;color:#086353;font-weight:600}
+.calls{margin-bottom:7px}
+@media(min-width:901px){
+  .walkthrough{grid-template-columns:minmax(0,1fr) clamp(306px,27vw,354px)}
+  .walkthrough nav{min-height:0;max-height:max(400px,calc(94dvh - 180px));overflow:auto;overscroll-behavior:contain;flex-wrap:nowrap}
+  .walkthrough nav.tracing{display:grid;grid-template-columns:1fr 1fr;align-content:start;align-items:center}
+  .tracing .catalog-link{grid-column:1/-1;padding-block:4px}
+  .tracing .guide,.tracing .checkpoint,.tracing .download{padding:7px 4px;text-align:center;font-size:14px}
+  .walkthrough nav>*{flex-shrink:0}
+}
 .part{display:flex;align-items:center;gap:12px;padding:10px;text-align:left;font-size:15px}
 .part time{color:#617795}
 .part[aria-current]{background:#d9f3eb;color:#085e53;font-weight:600}

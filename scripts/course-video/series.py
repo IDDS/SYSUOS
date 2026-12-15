@@ -9,6 +9,16 @@ def stories():
     for path in sorted(Path(__file__).parent.glob("part*.txt")):
         for block in path.read_text().strip().split("\n\n"):
             header, *lines = block.splitlines()
+            if header.startswith('01v|'):
+                key,title,topic,sections=header.split('|')
+                steps=[('',*line.split('|')) for line in lines]
+                assert len(steps)==40 and len(sections.split())==10
+                question='write 返回 13，能确定屏幕已经画出整行文字吗？'
+                answer='只能确认本次写调用成功接受了 13 个字节。终端模拟器还要读取并绘制，显示和进程退出可以交错。'
+                quiz=dict(prompt=question,options=['已经全部显示','只能确认写入字节数'],correct=1,explanation=answer,throughStep=32)
+                all_stories[key]=dict(title=title,topic=topic,number=1,steps=steps,sections=sections.split(),
+                    stride=4,question=question,example=dict(setup='在交互式 Bash 里运行动态链接的 C 程序，标准输出连接伪终端。',answer=answer,pauseStep=28,quiz=quiz))
+                continue
             if header.split("|")[0].endswith(("s","t","u")):
                 key,title,topic,objects,icons,sections,prompt,a,b,correct,why=header.split("|")
                 steps=[]

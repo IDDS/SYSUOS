@@ -1,0 +1,16 @@
+清华 rCore	内核的第一条指令从哪里取？	引导程序准备好镜像，内核入口处的指令把 100 写入寄存器 x1。	先看程序计数器是否到达入口，再单步执行，检查 x1 的值。	寄存器原来就可能是 100。怎样证明这条指令确实执行过？	https://rcore-os.cn/rCore-Tutorial-Book-v3/chapter1/4first-instruction-in-kernel2.html
+Agno AgentOS	智能体要打开讲义，谁检查文件权限？	学生发出请求。AgentOS 通过应用接口调用工具，工具进程尝试读取讲义。	运行时组织工具调用，操作系统内核按进程身份和文件权限检查访问。	若工具进程没有目录搜索权限，仅修改提示词能读到文件吗？	https://docs.agno.com/agent-os/introduction
+Linux 中断子系统	设备只完成一次，驱动为什么收到两次通知？	设备保持高电平，控制器暂时屏蔽中断，驱动开始处理请求。	驱动若遗漏完成记录，恢复接收时请求线仍然有效。	应该同时观察完成记录、控制器状态和哪一条信号线？	https://docs.kernel.org/core-api/genericirq.html
+清华 rCore	管道已经读空，为什么还在等？	父进程创建管道后复制出子进程。父进程读数据，子进程写数据。	子进程退出了，父进程却仍持有一个写端。内核无法判定数据流已结束。	父进程应该关闭哪一端？最后一个写端关闭时若还有数据呢？	https://rcore-os.cn/rCore-Tutorial-Book-v3/chapter7/2pipe.html
+CPython 自由线程构建	两个计算线程能同时用到两个核心吗？	同一程序把两份独立计算交给两个线程。机器有两个可用核心。	自由线程构建可关闭全局解释器锁。某些扩展模块仍可能重新启用它。	除了检查锁的状态，还要记录哪些等待时间才能解释加速比？	https://docs.python.org/3/howto/free-threading-python.html
+Linux EEVDF	虚拟截止时间最早的任务一定先运行吗？	甲的虚拟截止时间更早，但目前已超出应得份额。乙仍有资格运行。	调度器先看任务是否有资格，再从合格任务中挑虚拟截止时间最早者。	只给出两个虚拟截止时间，为什么还不足以决定下一步？	https://docs.kernel.org/scheduler/sched-eevdf.html
+清华 rCore	没有可用许可，线程去哪里等？	一个线程申请信号量时发现没有许可。另一个线程稍后会归还许可。	等待者进入阻塞队列。归还许可可以唤醒等待者，何时运行仍由调度器决定。	如果把阻塞改成循环检查，单核上的处理器时间会怎样分配？	https://rcore-os.cn/rCore-Tutorial-Book-v3/chapter8/3semaphore.html
+Linux lockdep	两个加锁顺序为何能暴露死锁风险？	一条路径持有甲锁时申请乙锁，另一条路径持有乙锁时申请甲锁。	检查器记录锁类之间的依赖。两个方向合起来成环，就可能形成锁顺序反转。	即使本次两个线程错开运行，为什么仍值得检查这条路径？	https://docs.kernel.org/locking/lockdep-design.html
+Linux 多尺寸透明大页	相同大小的内存，为什么缺页次数不同？	假设匿名内存按需分配。程序连续写入 64 KiB，基础页大小是 4 KiB。	若每次成功分配 16 KiB，理想情况下只需 4 次分配。按基础页逐页分配则需 16 次。	若程序只写第一个字节，较大的分配单位会有什么代价？	https://docs.kernel.org/admin-guide/mm/transhuge.html
+Linux 多代 LRU	内核怎样找出很久没用的页面？	一个进程反复访问常用数据，还顺序扫描了一份大文件。	内核按访问的新旧把页面分代。扫描发现页面又被访问时，可以更新它所属的代。	一次顺序扫描结束后，哪类页面更可能在后续观察中保持活跃？	https://docs.kernel.org/mm/multigen_lru.html
+Linux dm-zoned	只能顺序写的区域，怎样接收随机更新？	程序要修改顺序写入区中的旧块，但写指针已经越过目标位置。	映射层可以先把更新写入缓冲区，再把有效数据整理到新的顺序写入区。	数据迁移完成以前，读请求怎样区分旧块和已经更新的块？	https://docs.kernel.org/admin-guide/device-mapper/dm-zoned.html
+Linux 多队列块层	固态盘没有磁头，还值得合并请求吗？	同一队列里有两个相邻读请求，设备、方向和长度限制都允许合并。	合并可以减少下发的命令数。每条命令仍有处理开销，即使设备无需机械寻道。	如果第一条命令已经提交给设备，后来的请求还能这样合并吗？	https://docs.kernel.org/block/blk-mq.html
+Linux 文件接口	两个线程怎样独立读取同一个文件？	甲按顺序扫描文件，乙偶尔要读取文件末尾的索引。它们共享打开文件的位置。	乙使用 pread 指定索引偏移，读取完成后保留甲的顺序读取位置。	若乙改成先定位再普通读取，甲下一次从哪里读还确定吗？	https://man7.org/linux/man-pages/man2/pread.2.html
+清华 rCore 的 easy-fs	创建空文件，磁盘上要改哪些地方？	父目录已有空余位置，文件没有内容。新名字仍然需要指向一个有效的索引节点。	分配器在位图中预留节点，文件系统初始化节点，并在目录里登记名字。	如果名字已写入，节点位图却还标为空闲，下一次创建会有什么风险？	https://rcore-os.cn/rCore-Tutorial-Book-v3/chapter6/2fs-implementation.html
+Linux OverlayFS	沙箱修改讲义，原文件会被改掉吗？	讲义最初只在下层。沙箱通过联合挂载打开它，准备修改正文。	叠加文件系统先把所需内容复制到可写上层，后续修改作用于上层副本。	移除上层后重新查看下层，原讲义里的文字会怎样？	https://docs.kernel.org/filesystems/overlayfs.html
+openEuler 社区 StratoVirt	模拟设备的一次读取要经过哪些层？	客体读取一个模拟寄存器。假设这次操作需要用户态设备模型提供返回值。	对照项目中的 hypervisor 和 devices 目录，分别查找虚拟化接口和设备模型。	怎样从执行过程判断客体只是暂时退出，而没有关机？	https://github.com/openeuler-mirror/stratovirt

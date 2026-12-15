@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed, shallowRef} from 'vue'
-import {chapters} from './courseGraph'
+import {chapters,connections} from './courseGraph'
 import {sourcesFor,type SourceEntry} from './kernelSources'
 import {useResponsive} from '../../composables/useResponsive'
 import type {Topic} from './studyPlan'
@@ -11,6 +11,7 @@ const emit=defineEmits<{select:[topic:string],back:[],ask:[question:string]}>()
 const {isMobile}=useResponsive(860)
 // KnowledgeMap keys the reader by topic, so a new selection starts at its first matching entry.
 const entries=sourcesFor(props.topic.name)
+const alternatives=entries.length?[]:connections(props.topic.name).filter(e=>sourcesFor(e.target).length)
 const teaching=entries.filter(e=>e.kernel!=='linux')
 const linux=entries.filter(e=>e.kernel==='linux')
 const first=shallowRef(teaching[0])
@@ -47,8 +48,14 @@ function ask(){
     <div v-if="!entries.length" class="no-source">
       <strong>{{topic.name}} · 暂未收录直接实现</strong>
       <p>{{topic.explanation}}</p>
-      <p>可对照阅读 Linux lockdep 对锁依赖环的检查。它不执行银行家算法。</p>
-      <button @click="emit('select','循环等待')">查看循环等待的相关源码 →</button>
+      <template v-if="['银行家算法','安全状态','试分配与安全序列'].includes(topic.name)">
+        <p>可对照阅读 Linux lockdep 对锁依赖环的检查。它不执行银行家算法。</p>
+        <button @click="emit('select','循环等待')">查看循环等待的相关源码 →</button>
+      </template>
+      <template v-else>
+        <p v-if="alternatives.length">可对照以下关联机制的实现。</p>
+        <button v-for="link in alternatives" :key="link.target" @click="emit('select',link.target)">查看「{{link.target}}」源码 →</button>
+      </template>
     </div>
     <template v-else>
       <div v-if="isMobile" class="switches">

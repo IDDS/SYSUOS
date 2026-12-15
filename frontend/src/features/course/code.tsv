@@ -1,7 +1,7 @@
 系统	文件	起始行	符号	知识点	导读	关联类型
 xv6	kernel/main.c	11	main	系统概述,内核	跟着启动顺序找出内存、进程表和设备的初始化位置。	实现
 xv6	kernel/syscall.c	137	syscall	系统调用	查看如何从寄存器取得调用号，并把结果写回用户态。	实现
-xv6	kernel/trap.c	38	usertrap	用户态与内核态,异常,系统调用,抢占	区分系统调用、设备中断和缺页，查找时钟中断返回前的 yield 调用。	实现
+xv6	kernel/trap.c	38	usertrap	用户态与内核态,异常,系统调用,抢占,模式切换	区分系统调用、设备中断和缺页，查找时钟中断返回前的 yield 调用。	实现
 xv6	kernel/trap.c	188	devintr	中断	查看外部中断如何分派给串口和磁盘驱动。	实现
 xv6	kernel/trap.c	167	clockintr	时钟中断	观察系统时钟计数以及如何唤醒等待者。	实现
 xv6	kernel/proc.h	82	proc	进程	核对进程结构中有哪些字段由锁保护。	实现
@@ -51,7 +51,7 @@ rcore	os/src/task/mod.rs	31	suspend_current_and_run_next	时间片轮转,抢占	
 rcore	os/src/sync/mutex.rs	68	lock	同步,互斥锁,临界区	对比阻塞式互斥锁中立即获得锁和排队等待两条路径。	实现
 rcore	os/src/sync/condvar.rs	31	wait	条件变量,阻塞与唤醒	查看等待前后锁的释放与重新获取，留意单核教学环境。	实现
 rcore	os/src/sync/semaphore.rs	36	down	信号量	关注计数减一后在什么条件下进入等待队列。	实现
-rcore	os/src/task/manager.rs	47	wakeup_task	阻塞与唤醒	跟踪被唤醒的任务如何重新排队。	实现
+rcore	os/src/task/manager.rs	47	wakeup_task	阻塞与唤醒,就绪与运行	跟踪被唤醒的任务如何重新排队。	实现
 rcore	os/src/mm/frame_allocator.rs	62	alloc	物理内存,页框	比较回收页框和首次使用的页框。	实现
 rcore	os/src/mm/page_table.rs	76	find_pte_create	多级页表,页表	观察逐级查找与创建中间页表的条件。	实现
 rcore	os/src/mm/page_table.rs	113	map	虚拟内存,分页,页表	关注虚拟页号、物理页号及映射标志。	实现
@@ -65,7 +65,7 @@ rcore	easy-fs/src/efs.rs	81	open	文件系统,典型文件系统	查看 EasyFS �
 rcore	easy-fs/src/vfs.rs	45	find_inode_id	目录,索引节点	目录项怎样把文件名映射为 inode 编号？	实现
 rcore	os/src/task/process.rs	44	alloc_fd	文件描述符	关注空位复用和文件表扩展。	实现
 linux	init/main.c	903	start_kernel	系统概述,内核	从内核启动入口找出体系结构和调度器的初始化次序。	实现
-linux	arch/riscv/kernel/traps.c	315	do_trap_ecall_u	系统调用,用户态与内核态	看 RISC-V 入口如何取出调用号、推进程序计数器并分派。	实现
+linux	arch/riscv/kernel/traps.c	315	do_trap_ecall_u	系统调用,用户态与内核态,模式切换	看 RISC-V 入口如何取出调用号、推进程序计数器并分派。	实现
 linux	kernel/irq/handle.c	202	handle_irq_event	中断	注意处理硬件事件时锁的释放与重新获取。	实现
 linux	arch/riscv/mm/fault.c	223	handle_page_fault	异常,缺页异常	跟踪 RISC-V 发生缺页时的地址、访问原因和异常分支。	实现
 linux	kernel/time/tick-common.c	86	tick_periodic	时钟中断	查看周期性时钟如何更新计时和进程时间。	实现
@@ -89,7 +89,7 @@ linux	kernel/locking/mutex.c	281	mutex_lock	互斥锁,临界区,同步	跟踪互
 linux	include/linux/spinlock_api_smp.h	130	__raw_spin_lock	自旋锁,临界区	关注禁止抢占与底层加锁操作的先后次序。	实现
 linux	include/linux/atomic/atomic-instrumented.h	194	atomic_fetch_add	原子操作,竞态条件	查看对原子读改写操作的包装和底层调用。	实现
 linux	kernel/sched/wait.c	270	prepare_to_wait_event	条件变量,阻塞与唤醒	对照等待队列如何登记任务并改变状态。	对照
-linux	kernel/sched/core.c	4127	try_to_wake_up	阻塞与唤醒	查看任务状态检查与重新入队的同步要求。	实现
+linux	kernel/sched/core.c	4127	try_to_wake_up	阻塞与唤醒,就绪与运行	查看任务状态检查与重新入队的同步要求。	实现
 linux	kernel/locking/semaphore.c	54	down	信号量,同步	查找快速递减计数与进入等待的分支。	实现
 linux	kernel/locking/rtmutex.c	675	rt_mutex_adjust_prio_chain	优先级反转	查看优先级沿锁等待链传播时需要哪些检查。	实现
 linux	kernel/locking/lockdep.c	2180	check_noncircular	死锁,循环等待,资源分配图	这里检查锁依赖图的环，和通用资源分配图的语义有差别。	对照
@@ -97,11 +97,11 @@ linux	kernel/locking/lockdep.c	3118	check_prev_add	锁顺序,死锁预防	查看
 linux	mm/page_alloc.c	4715	__alloc_pages_noprof	物理内存,页框	观察分配阶数和分配标志如何影响物理页分配。	实现
 linux	mm/compaction.c	2808	try_to_compact_pages	外部碎片	查看高阶分配何时尝试内存规整。	实现
 linux	mm/memory.c	5816	__handle_mm_fault	多级页表,分页,页表	依次查找页表层级和大页映射分支。	实现
-linux	arch/riscv/mm/tlbflush.c	115	flush_tlb_mm	TLB	跟踪指定地址空间的 TLB 刷新。	实现
+linux	arch/riscv/mm/tlbflush.c	115	flush_tlb_mm	TLB,多核快表失效	跟踪指定地址空间的 TLB 刷新。	实现
 linux	mm/mmap.c	283	do_mmap	虚拟内存,地址空间	查看映射请求的长度、地址、标志和权限检查。	实现
 linux	mm/memory.c	6042	handle_mm_fault	缺页异常,虚拟内存	从通用缺页处理入口找出真正处理映射的调用。	实现
 linux	mm/memory.c	4735	do_anonymous_page	按需分页,缺页异常	观察首次读取和首次写入匿名页的处理差异。	实现
-linux	mm/memory.c	3655	do_wp_page	写时复制	对比直接复用页与调用 wp_page_copy 的条件。	实现
+linux	mm/memory.c	3655	do_wp_page	写时复制,写保护异常	对比直接复用页与调用 wp_page_copy 的条件。	实现
 linux	mm/memory.c	3331	wp_page_copy	写时复制	沿复制路径查找为新页分配内存和替换映射的位置。	实现
 linux	mm/vmscan.c	1042	shrink_folio_list	页面置换	查看回收候选页时哪些条件会阻止回收。	实现
 linux	mm/vmscan.c	4913	lru_gen_shrink_lruvec	LRU,页面置换	查看多代 LRU 的扫描路径，与精确的最近最少使用算法比较。	对照
@@ -117,12 +117,12 @@ linux	mm/filemap.c	1834	filemap_get_entry	页缓存	在文件映射中按页索�
 linux	fs/fs-writeback.c	1647	__writeback_single_inode	写回,脏页	对照写出文件数据与更新 inode 的顺序。	实现
 linux	fs/open.c	1399	do_sys_openat2	文件系统,文件描述符	找出文件打开、描述符分配和安装文件对象的关联。	实现
 linux	fs/file.c	485	alloc_fd	文件描述符	观察查找可用描述符和更新位图的步骤。	实现
-linux	fs/namei.c	2343	link_path_walk	目录	查看路径名如何被逐段解析。	实现
+linux	fs/namei.c	2343	link_path_walk	目录,目录搜索权限	查看路径名如何被逐段解析。	实现
 linux	fs/inode.c	1889	iput	索引节点	跟踪 inode 引用计数降到零时的处理。	实现
 linux	fs/namei.c	4691	vfs_link	硬链接	观察在更新文件链接前需要满足哪些条件。	实现
 linux	fs/jbd2/commit.c	348	jbd2_journal_commit_transaction	日志,崩溃一致性	沿 JBD2 提交路径查看事务状态变化和提交顺序。	实现
 linux	fs/ext4/inode.c	595	ext4_map_blocks	典型文件系统,文件系统	查看 ext4 如何从文件逻辑块查找物理块。	实现
-linux	fs/namei.c	406	generic_permission	访问控制	查看常规文件权限检查与能力检查的关系。	实现
+linux	fs/namei.c	406	generic_permission	访问控制,目录搜索权限	查看常规文件权限检查与能力检查的关系。	实现
 linux	kernel/capability.c	381	ns_capable	最小权限,访问控制	查找特定用户命名空间下一项能力的检查。	实现
 linux	virt/kvm/kvm_main.c	1141	kvm_create_vm	虚拟化,虚拟机	顺着虚拟机对象的分配与初始化阅读。	实现
 linux	virt/kvm/kvm_main.c	4200	kvm_vm_ioctl_create_vcpu	虚拟机	查看虚拟 CPU 标识检查与对象创建。	实现

@@ -48,14 +48,24 @@
 
 ## 教学资源
 
+[Hello World! 从一行命令到终端显示](frontend/course-public/lessons/01v.mp4)用 40 步跟踪同一次 Linux 运行。打开[逐步播放器](动画微课.html#01v)，在 04:02 查看系统调用的参数，或在[第 28 步](动画微课.html#01v-quiz)预测写入完成后屏幕是否已经刷新。[实测记录与复现命令](scripts/course-video/HelloWorld.md) · [11 页讲义](frontend/course-public/lessons/hello.pptx) · [投影 PDF](frontend/course-public/lessons/hello.pdf)
+
+在「全部微课」中搜索 `strace`，用「系统调用」面板逐条定格，或从[第 27 步](动画微课.html#01v-step27)查看寄存器。选中 `wait4` 后点击「对照」，在父进程发起等待和取回退出状态之间切换。[六组课堂对照](scripts/course-video/HelloWorld.md#动手对照两条记录)共用同一份[追踪面板](frontend/course-public/lessons/hello-trace.js)。离线使用时保留 HTML 与素材目录的相对位置。
+
+[![Hello World 系统调用追踪与视频同步](界面预览/HelloWorld调用追踪.jpg)](动画微课.html#01v-step12)
+
+[知识图谱](界面预览/操作系统知识图谱.json)含 133 个知识点和 287 条关系，82 个知识点可查看源码。在图谱中搜索 Hello World、ELF 装入、动态链接、系统调用约定、伪终端或进程回收，点视频按钮进入对应段落。
+
 [核心微课 · 全 48 讲](动画微课.html#core)每章三部，均有中文旁白、字幕和定格题。第三讲另附改变条件后的课堂追问和参考答案。打开「全部微课」后选择「核心微课」，或按章节浏览。第 4 步暂停预测，接着用第 5、6 步验证。查看[分章视频目录](scripts/course-video/核心微课.md)和[分章跟练与教师答案](scripts/course-video/课堂跟练.md)。
+
+[核心微课增补册](frontend/course-public/lessons/core.pptx)共 113 页，另附[投影 PDF](frontend/course-public/lessons/core.pdf)。每章分册含三组预测与复盘及一页系统实例。
 
 [OSTEP 分章导读](课程资料/教材/OSTEP.md) · [启动与信号量](scripts/course-video/启动与信号量.md) · [课堂跟练](scripts/course-video/课堂跟练.md) · [教学复核](scripts/course-video/教学复核.md)
 
 下载整个仓库并解压，双击根目录下的 `动画微课.html` 即可离线观看。请保留 `frontend/course-public/lessons/` 的相对位置。支持按章节筛选、关键词搜索、分段跳转和课堂预测。
 
 - 16 章中文主讲义共 18 份，按课堂放映版分页，保留图表。检索文本与公开讲义页序对应，纯图片页可能没有可检索文字。
-- 196 部动画微课共约 4 小时 16 分，配有 132 道定格题、中文字幕、[放映版 PPT](frontend/course-public/lessons/show-course.pptx) 和 [可编辑 PPT](frontend/course-public/lessons/course.pptx)。合订本共 276 页。另有[课堂图解](课件/中文修订版/课堂图解.pdf)、[技术专题与国内系统实例](课件/中文修订版/技术专题与国内系统实例.pdf)和[论文导读](课件/中文修订版/论文导读.pdf)。
+- 197 部动画微课共约 4 小时 23 分，配有 133 道定格题、中文字幕、[放映版 PPT](frontend/course-public/lessons/show-course.pptx) 和 [可编辑 PPT](frontend/course-public/lessons/course.pptx)。合订本共 276 页。另有[课堂图解](课件/中文修订版/课堂图解.pdf)、[技术专题与国内系统实例](课件/中文修订版/技术专题与国内系统实例.pdf)和[论文导读](课件/中文修订版/论文导读.pdf)。
 - [论文扩展书目](课件/中文修订版/扩展文献.csv)含 84,055 条题录。[全文入口与版本说明](课程资料/论文/来源.md)列出 893 篇论文的来源。教材、论文按原站提供的方式访问，仓库不附受限全文。
 - [内核源码与上游许可](frontend/course-public/code/NOTICE.txt) · [公开竞赛项目](frontend/src/features/course/competitions.tsv) · [知识点](frontend/src/features/course/knowledge.tsv)
 

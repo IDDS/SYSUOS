@@ -130,7 +130,7 @@ async function main(){
     await catalog.waitFor()
     assert.equal(await catalog.locator('select option').count(),16)
     const posters=new Set()
-    const expectedCounts=[14,10,10,11,11,10,21,12,12,12,12,12,12,12,13,12]
+    const expectedCounts=[15,10,10,11,11,10,21,12,12,12,12,12,12,12,13,12]
     const checkPosters=async(chapter)=>{
       const images=await catalog.locator('.poster img').evaluateAll(async list=>{
         await Promise.all(list.map(img=>img.decode()))
@@ -143,7 +143,7 @@ async function main(){
       await catalog.locator('select').selectOption(String(n))
       await checkPosters(n)
     }
-    assert.equal(posters.size,196)
+    assert.equal(posters.size,197)
     await catalog.locator('select').selectOption('10')
     await catalog.locator('[data-lesson="10b"]').click()
     await page.waitForFunction(()=>document.querySelector('.micro video')?.currentTime>0.1)
@@ -771,7 +771,7 @@ async function main(){
       return links
     })
     const reverse={'先学':'进阶','进阶':'先学','关联':'关联'}
-    assert.equal(Object.keys(graph).length,79)
+    assert.equal(Object.keys(graph).length,133)
     for(const [name,edges] of Object.entries(graph)){
       assert.equal(Object.values(edges).filter(k=>k==='先学').length,name==='系统概述'?0:1)
       for(const [other,kind] of Object.entries(edges)){
@@ -787,13 +787,13 @@ async function main(){
     const data=JSON.parse(source)
     assert.deepEqual(Object.keys(data).sort(),['chapters','course','edgeTypes','edges','nodes','projects','systems'])
     assert.doesNotMatch(source,/示例学生|teacher1|课堂同步笔记|questions|answers|visits/)
-    assert.equal(data.nodes.length,79)
+    assert.equal(data.nodes.length,133)
     for(const node of data.nodes){
       assert.ok(graph[node.id] && node.slides && node.reading.startsWith('https://pages.cs.wisc.edu/'))
       assert.deepEqual(Object.keys(node).sort(),['chapter','description','id','question','reading','slides','sources'])
     }
     const seenSources=new Set()
-    assert.equal(data.nodes.filter(n=>n.sources.length).length,77)
+    assert.equal(data.nodes.filter(n=>n.sources.length).length,82)
     for(const node of data.nodes)for(const entry of node.sources){
       const dir={xv6:'xv6',Linux:'linux',rCore:'rcore'}[entry.name]
       assert.ok(dir && ['对照','实现'].includes(entry.kind) && /[。？]$/.test(entry.note) && entry.line>0)

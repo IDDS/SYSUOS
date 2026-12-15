@@ -1,4 +1,12 @@
 import rows from './knowledge.tsv?raw'
+import core from './core.tsv?raw'
+export const coreTopics=new Map(core.trim().split(/\r?\n/).map(row=>{
+  const [id,name,aliases,setup]=row.split('\t')
+  return [name,{id,aliases,setup}]
+}))
+export const helloSections=new Map([
+  ['Hello World',0],['ELF 装入',3],['动态链接',4],['系统调用约定',6],['伪终端',7],['进程回收',8]
+])
 export const topics = rows.trim().split('\n').map(line => {
   const [name, ch, parent, next, explanation, question, book] = line.trim().split('\t')
   return {name, ch:Number(ch), parent, next:next.split(','), explanation, question, book}
@@ -6,10 +14,10 @@ export const topics = rows.trim().split('\n').map(line => {
 export function topicChapter(topic:typeof topics[number],chapters:string[]){
   const titles=chapters.filter(title=>title.startsWith('第 '+topic.ch+' 章'))
   if(topic.ch===4) {
-    const part=['进程间通信','管道','共享内存'].includes(topic.name)?'part2':'part1'
+    const part=['进程间通信','管道','共享页与同步'].includes(topic.name)?'part2':'part1'
     return titles.find(t=>t.endsWith(part)) || titles[0] || ''
   }
-  const keyword=['访问控制','最小权限'].includes(topic.name)?'安全':'虚拟化'
+  const keyword=['访问控制','最小权限','文件创建掩码'].includes(topic.name)?'安全':'虚拟化'
   return titles.find(t=>t.includes(keyword)) || titles[0] || ''
 }
 export function quizPrompt(name:string){
