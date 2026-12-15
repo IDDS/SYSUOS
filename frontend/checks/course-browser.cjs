@@ -697,7 +697,7 @@ async function main(){
     assert.ok(await page.evaluate(()=>document.querySelector('.teaching').scrollWidth<=390))
     await page.getByRole('button',{name:'返回列表'}).click()
     assert.equal(await page.getByLabel('搜索学生问答').inputValue(),'示例学生')
-    assert.equal(await page.getByLabel('查阅时段').inputValue(),'week')
+    assert.equal(await page.getByLabel('查阅时段').inputValue(),'semester')
     assert.equal(await page.locator('.hit').count(),5)
     await page.screenshot({path:'review-list390.png'})
     await page.setViewportSize({width:1440,height:900})

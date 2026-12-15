@@ -3,8 +3,9 @@ import {headers} from './api'
 import type { ChatMessage } from '../../api/chat'
 import { createChatStreamParser, createUtf8Decoder } from '../../../shared/client-core/chatStream.js'
 
-export type Textbook = {title:string, authors:string, overview:string, coverage:string, url:string, rights:string, chunks:number}
-export type Course = {lectures?:Record<string,{code:string,pages:number}>,paper_pages?:number, paper_chunks?:number, paper_volumes?:Record<string,string>,reader?:boolean, provider:string|null, online:boolean, thinking_modes?:Record<Effort,string>|null, catalog:Record<string,Record<string,string|null>>, books?:Record<string,Textbook>}
+export type BookChapter = {number:string,name:string,guide:string,note?:string,url:string,file:string}
+export type Textbook = {contents?:BookChapter[],title:string, authors:string, overview:string, coverage:string, url:string, rights:string, chunks:number}
+export type Course = {lectures?:Record<string,{code:string,pages:number,editable?:{pages:number,casePage:number,diagramPage:number}}>,paper_pages?:number, paper_chunks?:number, paper_volumes?:Record<string,string>,reader?:boolean, provider:string|null, online:boolean, thinking_modes?:Record<Effort,string>|null, catalog:Record<string,Record<string,string|null>>, books?:Record<string,Textbook>}
 export type Effort = 'low' | 'high'
 export type Source = {category:string, chapter:string, file:string, page:number|null, unit:string, url?:string, text:string}
 export type Passage = Source & {passage_id:string,section_id?:string,section_title?:string}
@@ -12,6 +13,7 @@ export const questionLimit=10_000
 export const charCount=(text:string)=>Array.from(text).length
 export type Scope = {category:string, chapter:string}
 export type CourseMessage = ChatMessage & Scope & {
+  lab?:{source:string}
   effort?:Effort
   thinking?:boolean
   turnId?:number
@@ -20,7 +22,7 @@ export type CourseMessage = ChatMessage & Scope & {
   reply?:boolean
   quiz?:boolean
   counted?:boolean
-  result?:{session_id?:number,turn_id?:number,answer:string,generated:boolean,answer_source:'rag'|'reasoning'|'gap'|'retrieval',refs:Source[]}
+  result?:{session_id?:number,turn_id?:number,answer:string,generated:boolean,answer_source:'rag'|'reasoning'|'gap'|'retrieval'|'incomplete',refs:Source[],incomplete?:boolean,partial_answer?:string}
 }
 export function useCourse(){
   const course=shallowRef<Course>()
@@ -39,17 +41,21 @@ export function useCourse(){
 
 // Keep the HelloBoss stream protocol and parse the course-specific JSON payload inside text events.
 export async function streamCourse(sessionId:number|null,msg:CourseMessage,signal:AbortSignal,
-    onChunk:(text:string)=>void){
+    onChunk:(text:string)=>void,onSaved:(session:number,turn:number)=>void){
   // The server resolves the saved dialogue for this account, including turns outside the browser view.
   const response=await fetch('./api/chat',{
     method:'POST',headers:headers(),signal,
-    body:JSON.stringify({question:msg.local_request_text,reasoning_effort:msg.effort,session_id:sessionId,reply:!!msg.reply,category:msg.category,chapter:msg.chapter,
+    body:JSON.stringify({question:msg.local_request_text,lab:msg.lab,reasoning_effort:msg.effort,session_id:sessionId,reply:!!msg.reply,category:msg.category,chapter:msg.chapter,
       passages:msg.passages?.map(item=>item.passage_id),before_turn_id:msg.beforeTurn,message_id:msg.id})
   })
   if(response.status===400 && msg.passages?.length)throw Error('passages')
   if(response.status===401) window.dispatchEvent(new Event('course:expired'))
   if(response.status===429) throw Error('busy')
+  if(response.status===503)throw Error('storage')
   if(!response.ok || !response.body) throw Error('unavailable')
+  const session=Number(response.headers.get('X-Course-Session'))
+  const turn=Number(response.headers.get('X-Course-Turn'))
+  if(session>0 && turn>0)onSaved(session,turn)
   const reader=response.body.getReader()
   const decoder=createUtf8Decoder()
   let result:CourseMessage['result']

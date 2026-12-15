@@ -79,7 +79,7 @@ async function logout(){
         <p role="alert" v-if="error">{{error}}</p>
         <button type="submit" :disabled="waiting">{{waiting?'连接中…':registering?'注册并进入课程':'登录'}}</button>
         <button type="button" class="switch" :disabled="waiting" @click="switchMode">{{registering?'已有账号，去登录':'首次使用？注册学生账号'}}</button>
-        <p class="notice">课程会保存问答，任课老师可查阅学生问答。请勿输入个人信息或敏感资料。</p>
+        <p class="notice">课程按账号保存问题和回答，包括中断前的部分回答。任课老师可查阅学生问答。请勿输入个人信息或敏感资料。</p>
       </form>
     </div>
   </main>

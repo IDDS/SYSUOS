@@ -23,6 +23,19 @@ const active=computed(()=>examples[index.value])
     <button class="video-entry" @click="emit('video','fault')">
       <span class="start" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span>
       <span><small>第 10 章 · 动画微课</small><b>读一个字节，为什么要搬一整页？</b></span>
+      <svg class="pages" viewBox="0 0 215 60" aria-hidden="true">
+        <path d="M36 30H173" stroke="#72cbbd" stroke-width="1" stroke-dasharray="3 5"/>
+        <g fill="#1d4a67" stroke="#81adc8" stroke-width="1.2">
+          <path d="m10 9 11-5h32l11 5v42l-11 5H21l-11-5z"/>
+          <path d="M17 15h39m-39 10h39m-39 10h39m-39 10h39"/>
+          <rect x="145" y="5" width="58" height="50" rx="6"/>
+          <path d="M145 18h58m-58 12h58m-58 12h58"/>
+        </g>
+        <g stroke="none" fill="#75efd0"><rect x="17" y="22" width="40" height="6" rx="2"/>
+          <rect x="149" y="33" width="50" height="6" rx="2"/>
+          <path class="packet" d="M87 27h8v6h-8zm12 0h8v6h-8zm12 0h8v6h-8z"/>
+        </g>
+      </svg>
       <time>03:32</time>
     </button>
     <button class="video-all" @click="emit('catalog')">全部微课 ›<small>{{units.length}} 章 · {{lessons.length}} 部</small></button>
@@ -51,19 +64,23 @@ const active=computed(()=>examples[index.value])
   </section>
 </template>
 <style scoped>
-.examples{margin:32px 0 0;padding:0;border:none;border-radius:0;background:transparent}
+.examples{margin:22px 0 0;padding:0;border:none;border-radius:0;background:transparent}
 .video-band{display:flex;align-items:stretch;overflow:hidden;background:#102c3c;margin-bottom:18px;border-radius:14px}
 .video-band .video-all{flex:none;color:#a0f5dc;border-radius:0;background:#173e50;padding:10px 18px;font-weight:600}
 .video-all small{display:block;font-size:13px;color:#e1f2fc;font-weight:400}
 .video-band .video-all:hover{background:#205465}
 @media(max-width:600px){.video-band time{display:none}.video-band .video-all{font-size:14px;padding:6px}.video-all small{font-size:11px}}
-.video-entry{display:flex;align-items:center;text-align:left;gap:14px;background:#102c3c;color:#fff;width:100%;padding:12px 18px;margin:0;min-width:0;border-radius:0}
-.video-entry:hover{background:#173b4c;color:#fff}
+.video-entry{display:flex;align-items:center;text-align:left;gap:14px;background:linear-gradient(105deg,#102848,#103851 68%,#12455a);color:#fff;width:100%;padding:12px 18px;margin:0;min-width:0;border-radius:0}
+.video-entry:hover{background:#133f5b;color:#fff}
+.video-band button:focus-visible{outline:3px solid #79efdb;outline-offset:-4px}
+.video-entry .pages{margin-left:auto;flex:0 1 190px;width:190px;height:54px;opacity:.9}
+@container workspace (max-width:760px){.video-entry .pages{display:none}}
 .video-entry .start{width:39px;aspect-ratio:1;flex:none;display:grid;place-items:center;border-radius:50%;background:#6fe8c7}
 .start svg{width:24px;fill:#103347}
 .video-entry small,.video-entry b{display:block}
 .video-entry small{color:#91edd5;font-size:13px}
 .video-entry time{margin-left:auto;color:#d2ecf6;font-size:14px;font-variant-numeric:tabular-nums}
+@container workspace (min-width:761px){.video-entry time{margin-left:10px}}
 @media(max-width:600px){.video-entry{padding:10px;gap:8px;font-size:14px}.video-entry .start{width:32px}.video-entry time{font-size:12px}}
 .heading,.tabs,.reference,.example{display:flex;align-items:center}
 .heading{justify-content:space-between;gap:6px;flex-wrap:wrap}
@@ -84,10 +101,12 @@ const active=computed(()=>examples[index.value])
 .lesson-source span:last-child{border-left:1px solid #acd6ce;padding-left:8px}
 .lesson-source:hover{background:#d0f3ea}
 @media(prefers-reduced-motion:no-preference){
+  .video-entry:is(:hover,:focus-visible) .packet{animation:move-page 1.3s ease-in-out infinite}
   .lesson{animation:change-topic .24s ease-out}
   .example span{transition:transform .2s}
   .example:hover span{transform:translate(2px,-2px)}
 }
+@keyframes move-page{0%{transform:translateX(-22px);opacity:.3}50%{opacity:1}100%{transform:translateX(24px);opacity:.3}}
 @keyframes change-topic{from{opacity:.6;transform:translateY(4px)}}
 @container workspace (max-width:740px){.lesson{grid-template-columns:1fr;padding:14px;gap:12px}}
 @media(max-width:650px){.examples{margin-top:20px}.heading strong{font-size:15px}.tabs button{padding:5px 6px;font-size:12px}.extract p,.example{font-size:14px}}

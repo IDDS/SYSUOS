@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { nextTick, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { nextTick, onMounted, onUnmounted, shallowRef, useTemplateRef, watch } from 'vue'
 import ChatMarkdown from '../../components/chat/ChatMarkdown.vue'
 import CourseSources from './CourseSources.vue'
 import { api } from './api'
 import type { CourseMessage } from './useCourse'
 import avatar from './assistant.webp'
+import type { LabReport } from './useLabAgent'
 
 const props=defineProps<{turnId:number, revealed:boolean}>()
 defineEmits<{back:[]}>()
 type Turn = {id:number, question:string, reply:boolean, chapter:string,
-  created_at:string, result:NonNullable<CourseMessage['result']>}
+  created_at:string, result:NonNullable<CourseMessage['result']>,lab_source?:string,lab_report?:LabReport}
 type Context = {items:Turn[], name?:string, hidden?:boolean, older?:boolean, newer?:boolean}
 type Direction = 'around'|'before'|'after'
 const turns=shallowRef<Turn[]>([])
@@ -62,7 +63,14 @@ function reveal(){
   if(props.revealed) back.value?.focus({preventScroll:true})
   locate()
 }
-onMounted(()=>{reveal();load()})
+// A phone may load the selected thread while its detail pane is still hidden.
+const narrow=window.matchMedia('(max-width:760px)')
+onMounted(()=>{
+  narrow.addEventListener('change',locate)
+  reveal()
+  load()
+})
+onUnmounted(()=>narrow.removeEventListener('change',locate))
 watch(()=>props.revealed,reveal,{flush:'post'})
 </script>
 
@@ -81,19 +89,28 @@ watch(()=>props.revealed,reveal,{flush:'post'})
       <article v-for="turn in turns" :key="turn.id" :data-turn="turn.id"
         :aria-current="turn.id===turnId" @click="showRef">
         <div class="stamp">
-          <span :class="{reply:turn.reply}">{{turn.reply?'学生作答':'学生提问'}}</span>
+          <span :class="{reply:turn.reply}">{{turn.lab_report?'实验 Prompt':turn.reply?'学生作答':'学生提问'}}</span>
           <time>{{time.format(new Date(turn.created_at))}}</time>
           <b v-if="turn.id===turnId">当前选中</b>
         </div>
         <p class="question">{{turn.question}}</p>
+        <details v-if="turn.lab_report" class="lab-snapshot">
+          <summary>提交时的 main.S 与模拟记录 · {{turn.lab_report.trace.length}} 步</summary>
+          <pre>{{turn.lab_source}}</pre>
+          <div v-for="(step,index) in turn.lab_report.trace" :key="index">第 {{step.line}} 行 · {{step.text}}</div>
+          <pre>{{turn.lab_report.stdout}}</pre>
+          <strong>{{turn.lab_report.error || '退出码 '+turn.lab_report.exit_code}}</strong>
+        </details>
         <p v-if="turn.chapter" class="chapter">限定资料 · {{turn.chapter}}</p>
         <div class="author">
           <img :src="avatar" width="28" height="28" alt=""/>
           <strong>小核</strong>
-          <span>{{turn.result.generated?'助教回答':'检索结果'}}</span>
-          <span class="gap" v-if="!turn.result.refs.length">无匹配资料</span>
+          <span>{{turn.result.incomplete?'回答未完成':turn.result.generated?'助教回答':'检索结果'}}</span>
+          <span class="gap" v-if="!turn.result.incomplete && !turn.result.refs.length">无匹配资料</span>
         </div>
-        <ChatMarkdown :content="turn.result.answer" :count="turn.result.refs.length"/>
+        <ChatMarkdown v-if="turn.result.answer" :content="turn.result.answer" :count="turn.result.refs.length"/>
+        <p v-else>问题已保存，尚无回答正文。</p>
+        <details v-if="turn.result.partial_answer"><summary>查看中断前的部分回答</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">{{turn.result.partial_answer}}</p></details>
         <CourseSources :refs="turn.result.refs"/>
       </article>
       <button class="pager" v-if="newer" :disabled="!!pending" @click="load('after')">查看后续问答 ↓</button>
@@ -117,6 +134,8 @@ article[aria-current=true]{border-color:#8caeff;box-shadow:0 3px 12px #244ccc0a}
 .stamp .reply{color:#056951}
 .stamp b{margin-left:auto;color:var(--blue);font-weight:500}
 .question{white-space:pre-wrap;font-weight:600;margin:8px 0;font-size:16px;color:#142c53}
+.lab-snapshot{font-size:13px;padding:9px 12px;border-radius:10px;background:#eff5ff;color:#194578}
+.lab-snapshot pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .author{padding-top:14px;margin-top:14px;border-top:1px solid #e3eaf5;gap:7px}
 .author img{object-fit:contain}
 .author .gap{color:#934805}

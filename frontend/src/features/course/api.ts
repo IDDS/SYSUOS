@@ -20,6 +20,7 @@ export function listSessionsPage(p:{limit:number,cursor?:string,search?:string,f
 }
 type Row={id:number,created_at:string,question:string,answer:NonNullable<CourseMessage['result']>,category:string,chapter:string,reply:boolean,rating?:number}
 export function sourceDetail(r:Row['answer']){
+  if(r.incomplete)return '回答未完成'
   return r.refs.map((v,i)=>'['+(i+1)+'] '+v.chapter+' · '+v.file+(v.page?' 第 '+v.page+' '+v.unit:'')).join(' / ')
 }
 export async function getSessionMessagesPage(id:number,_opts?:{limit:number}){
@@ -29,7 +30,7 @@ export async function getSessionMessagesPage(id:number,_opts?:{limit:number}){
     const passages=r.answer.refs.filter((row):row is Passage=>'passage_id' in row)
     const base={passages,category:r.category,chapter:r.chapter,created_at:r.created_at,reply:!!r.reply,local_request_text:r.question}
     items.push({...base,id:2*r.id,role:'user',content:r.question},
-      {...base,id:2*r.id+1,role:'assistant',content:r.answer.answer,result:r.answer,counted:true,
+      {...base,id:2*r.id+1,role:'assistant',content:r.answer.answer,result:r.answer,counted:!r.answer.incomplete,
         turnId:r.id,rating:r.rating,answer_source_detail:sourceDetail(r.answer)})
   }
   return {items,session:data.session,next_cursor:null,has_more:false}

@@ -6,11 +6,12 @@ import re
 import secrets
 import sqlite3
 import time
+from calendar import monthrange
 from collections import deque
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 import anyio
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
@@ -49,6 +50,8 @@ def initialize():
         CREATE TABLE IF NOT EXISTS turns(id INTEGER PRIMARY KEY,thread INTEGER NOT NULL,question TEXT NOT NULL,
           answer TEXT NOT NULL,category TEXT,chapter TEXT,reply INTEGER,created_at TEXT,rating INTEGER);
         CREATE INDEX IF NOT EXISTS by_thread ON turns(thread,id);
+        CREATE TABLE IF NOT EXISTS lab_inputs(
+          turn_id INTEGER PRIMARY KEY REFERENCES turns(id), source TEXT NOT NULL, report TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS materials(id INTEGER PRIMARY KEY,author INTEGER NOT NULL,title TEXT UNIQUE,body TEXT);
         """)
     DB.chmod(0o600)
@@ -162,7 +165,9 @@ def conversation_context(uid, query):
         rows = con.execute("""SELECT question, category, chapter,
                 CASE WHEN json_extract(answer, '$.generated') THEN json_extract(answer, '$.answer')
                      ELSE '' END AS answer
-            FROM turns WHERE thread=? AND (? IS NULL OR id<?) ORDER BY id DESC""", (sid,before,before))
+            FROM turns WHERE thread=? AND (? IS NULL OR id<?)
+            AND COALESCE(json_extract(answer, '$.incomplete'), 0)=0
+            ORDER BY id DESC""", (sid,before,before))
         def scoped():
             for row in rows:
                 if (row["category"], row["chapter"]) != (query.category, query.chapter):
@@ -183,14 +188,45 @@ def save_turn(uid, query, answer):
         sid = query.session_id
         if sid is None:
             sid = con.execute("INSERT INTO threads(owner,title,created_at,updated_at) VALUES(?,?,?,?)",
-                              (uid, query.question[:48], now, now)).lastrowid
+                              (uid, ("实验 · " if query.lab else "") + query.question[:48], now, now)).lastrowid
         else:
             owned(con, uid, sid)
             con.execute("UPDATE threads SET updated_at=? WHERE id=?", (now,sid))
         tid = con.execute("""INSERT INTO turns(thread,question,answer,category,chapter,reply,created_at)
                             VALUES(?,?,?,?,?,?,?)""", (sid,query.question,json.dumps(answer,ensure_ascii=False),
                             query.category,query.chapter,query.reply,now)).lastrowid
-        return dict(session_id=sid,turn_id=tid)
+        # Store the original prompt in turns.question once. Its code and trusted
+        # simulation report commit with it, before any model request.
+        if query.lab is not None:
+            con.execute("INSERT INTO lab_inputs(turn_id,source,report) VALUES(?,?,?)",
+                        (tid,query.lab.source,json.dumps(query._lab_result,ensure_ascii=False)))
+    return dict(session_id=sid,turn_id=tid)
+
+
+@router.get("/lab")
+def latest_lab(user=Depends(current)):
+    with db() as con:
+        row = con.execute("""SELECT t.thread AS session_id,l.source FROM lab_inputs l
+            JOIN turns t ON t.id=l.turn_id JOIN threads s ON s.id=t.thread
+            WHERE s.owner=? AND NOT s.hidden ORDER BY t.id DESC LIMIT 1""", (user["id"],)).fetchone()
+        return dict(row) if row else {}
+
+
+def pending_answer(text=""):
+    # A process exit can leave this snapshot behind. Never treat it as a final answer.
+    return dict(answer=text, generated=False, answer_source="incomplete", refs=[], incomplete=True)
+
+
+def update_answer(uid, saved, answer):
+    # The owner was authenticated at admission. Hiding a thread while streaming
+    # must not discard the answer or reveal the thread again.
+    with db() as con:
+        updated = con.execute("""UPDATE turns SET answer=?
+            WHERE id=? AND thread=? AND thread IN (SELECT id FROM threads WHERE owner=?)
+            AND json_extract(answer,'$.incomplete')=1""",
+            (json.dumps(answer, ensure_ascii=False), saved["turn_id"], saved["session_id"], uid))
+        if updated.rowcount != 1:
+            raise RuntimeError("问答记录更新失败")
 
 
 @router.get("/sessions")
@@ -247,19 +283,30 @@ def rate(tid:int, rating:int, user=Depends(current)):
 # always restrict the owner role, including when resolving a single turn.
 STUDENT_TURNS = """ FROM turns t JOIN threads s ON s.id=t.thread
     JOIN users u ON s.owner=u.id WHERE u.role='student' """
-NO_SOURCE = "json_array_length(t.answer,'$.refs')=0"
+INCOMPLETE = "COALESCE(json_extract(t.answer,'$.incomplete'),0)"
+NO_SOURCE = f"json_array_length(t.answer,'$.refs')=0 AND {INCOMPLETE}=0"
 BEIJING = timezone(timedelta(hours=8))
+Period = Literal["week", "month", "semester", "all"]
 
 
-def week_bounds():
+def review_bounds(period: Period):
+    if period == "all":
+        return ()
     today = datetime.now(BEIJING).replace(hour=0, minute=0, second=0, microsecond=0)
+    if period == "semester":
+        # Match the growth panel: exclude the corresponding day six months ago.
+        year, month = divmod(today.year * 12 + today.month - 7, 12)
+        day = min(today.day, monthrange(year, month + 1)[1])
+        start = today.replace(year=year, month=month + 1, day=day) + timedelta(days=1)
+    else:
+        start = today - timedelta(days=6 if period == "week" else 29)
     return tuple(d.astimezone(timezone.utc).isoformat()
-                 for d in (today - timedelta(days=6), today + timedelta(days=1)))
+                 for d in (start, today + timedelta(days=1)))
 
 
 @router.get("/teacher/overview")
 def overview(user=Depends(teacher)):
-    start, end = week_bounds()
+    start, end = review_bounds("week")
     with db() as con:
         row = con.execute("""SELECT count(DISTINCT u.id) AS students,
             count(*) FILTER (WHERE t.reply=0) AS questions,
@@ -269,8 +316,47 @@ def overview(user=Depends(teacher)):
         return dict(row)
 
 
+def rank_activity(items):
+    # Adapt HelloBoss leaderboard_service's positive-count lists to the entire
+    # class. Ties share a position, and filters never renumber the class.
+    for item in items:
+        item["total"] = item["questions"] + item["replies"]
+        item["ranks"] = {}
+    for metric in ("total", "questions", "replies", "days"):
+        rows = [item for item in items if item[metric] > 0]
+        rows.sort(key=lambda item: (-item[metric], item["name"]))
+        previous = None
+        for index, item in enumerate(rows, start=1):
+            if item[metric] != previous:
+                rank = index
+                previous = item[metric]
+            item["ranks"][metric] = rank
+
+
+@router.get("/teacher/students")
+def student_activity(period: Period = "semester", user=Depends(teacher)):
+    bounds = review_bounds(period)
+    # Keep the date filter on the join so students with zero activity remain visible.
+    window = " AND t.created_at>=? AND t.created_at<?" if bounds else ""
+    with db() as con:
+        rows = con.execute(f"""SELECT u.id, u.name, max(t.created_at) AS last_at,
+            count(DISTINCT date(substr(t.created_at,1,19),'+8 hours')) AS days,
+            count(*) FILTER (WHERE t.reply=0) AS questions,
+            count(*) FILTER (WHERE t.reply=1) AS replies,
+            count(*) FILTER (WHERE {NO_SOURCE}) AS unmatched,
+            count(*) FILTER (WHERE {INCOMPLETE}=1) AS incomplete
+            FROM users u LEFT JOIN threads s ON s.owner=u.id
+            LEFT JOIN turns t ON t.thread=s.id{window}
+            WHERE u.role='student' GROUP BY u.id ORDER BY last_at DESC, u.name""", bounds)
+        items = [dict(row) for row in rows]
+    rank_activity(items)
+    return {"items": items}
+
+
 def unpack_turn(row):
     item = dict(row)
+    if item.get("lab_report"):
+        item["lab_report"] = json.loads(item["lab_report"])
     item["result"] = json.loads(item["result"])
     item["reply"] = bool(item["reply"])
     return item
@@ -278,28 +364,42 @@ def unpack_turn(row):
 
 @router.get("/teacher/answers")
 def answers(search: str = Query("", max_length=120), before: int = Query(0, ge=0, le=2**53-1),
-            kind: Literal["all", "questions", "replies", "unmatched"] = "all",
-            recent: bool = False, compact: bool = False, user=Depends(teacher)):
-    fields = "u.name,t.id,t.question,t.created_at,t.chapter,t.reply"
-    if not compact:
+            kind: Literal["all", "questions", "replies", "unmatched", "incomplete", "lab"] = "all",
+            recent: bool = False, compact: bool = False, user=Depends(teacher),
+            period: Period | None = None,
+            student_id: Annotated[int | None, Query(ge=1, le=2**53-1)] = None):
+    fields = """u.name,t.id,t.question,t.created_at,t.chapter,t.reply,
+                EXISTS(SELECT 1 FROM lab_inputs WHERE turn_id=t.id) AS lab"""
+    if compact:
+        fields += f",{INCOMPLETE} AS incomplete"
+    else:
         fields += ",t.answer AS result"
     sql = "SELECT " + fields + STUDENT_TURNS
     args = []
     if before:
         sql += " AND t.id<?"
         args.append(before)
-    if recent:
+    if student_id is not None:
+        sql += " AND u.id=?"
+        args.append(student_id)
+    bounds = review_bounds(period or ("week" if recent else "all"))
+    if bounds:
         sql += " AND t.created_at>=? AND t.created_at<?"
-        args.extend(week_bounds())
-    if kind == "unmatched":
+        args.extend(bounds)
+    if kind == "lab":
+        sql += " AND EXISTS(SELECT 1 FROM lab_inputs WHERE turn_id=t.id)"
+    elif kind == "unmatched":
         sql += " AND " + NO_SOURCE
+    elif kind == "incomplete":
+        sql += f" AND {INCOMPLETE}=1"
     elif kind != "all":
         sql += " AND t.reply=?"
         args.append(int(kind == "replies"))
     if search.strip():
         sql += """ AND (instr(lower(u.name),lower(?)) OR instr(lower(t.question),lower(?))
-                   OR instr(lower(t.chapter),lower(?)) OR instr(lower(json_extract(t.answer,'$.answer')),lower(?)))"""
-        args.extend([search.strip()] * 4)
+                   OR instr(lower(t.chapter),lower(?)) OR instr(lower(json_extract(t.answer,'$.answer')),lower(?))
+                   OR instr(lower(json_extract(t.answer,'$.partial_answer')),lower(?)))"""
+        args.extend([search.strip()] * 5)
     with db() as con:
         rows = con.execute(sql + " ORDER BY t.id DESC LIMIT 31", args).fetchall()
     items = [dict(r, reply=bool(r["reply"])) if compact else unpack_turn(r) for r in rows[:30]]
@@ -317,8 +417,9 @@ def context(turn_id: int, before: int = Query(0, ge=0, le=2**53-1),
         if not origin:
             raise HTTPException(404, "未找到学生问答")
         sid = origin["thread"]
-        sql = """SELECT id,question,created_at,chapter,reply,answer AS result
-                 FROM turns WHERE thread=? """
+        sql = """SELECT id,question,created_at,chapter,reply,answer AS result,
+                 l.source AS lab_source, l.report AS lab_report
+                 FROM turns LEFT JOIN lab_inputs l ON l.turn_id=turns.id WHERE thread=? """
         if before:
             rows = con.execute(sql+"AND id<? ORDER BY id DESC LIMIT 16", (sid,before)).fetchall()
             return dict(items=[unpack_turn(r) for r in reversed(rows[:15])], older=len(rows)>15)

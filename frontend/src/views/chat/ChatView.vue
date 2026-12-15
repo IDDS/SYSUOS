@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, shallowRef, nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Promotion } from '@element-plus/icons-vue'
 import type { ChatMessage, ChatSession } from '../../api/chat'
@@ -25,6 +25,7 @@ import { turnTopic, type Topic } from '../../features/course/studyPlan'
 import { topicChapter, quizPrompt } from '../../features/course/knowledge'
 import GrowthPanel from '../../features/course/GrowthPanel.vue'
 import CourseExamples from '../../features/course/CourseExamples.vue'
+import HelloChip from '../../features/course/HelloChip.vue'
 import LessonCatalog from '../../features/course/LessonCatalog.vue'
 import {lessons} from '../../features/course/lessons'
 import VideoLesson from '../../features/course/VideoLesson.vue'
@@ -39,6 +40,7 @@ import TeacherDesk from '../../features/course/TeacherDesk.vue'
 import TeacherReview from '../../features/course/TeacherReview.vue'
 import avatar from '../../features/course/assistant.webp'
 
+const LabAgent=defineAsyncComponent(()=>import('../../features/course/LabAgent.vue'))
 const props=defineProps<{account:Account}>()
 const emit=defineEmits<{logout:[]}>()
 const {course,loadingError}=useCourse()
@@ -57,8 +59,8 @@ const focusedAnswer=shallowRef<CourseMessage>()
 const {speakMessage,stopSpeaking,speakingMessageId,toggleFramework,frameworkMessageId,buildResponseFramework}=useChatResponseTools()
 const speechSupported='speechSynthesis' in window
 const explore=(id:string)=>record('visits',id)
-const labels={rag:'含课程引用',reasoning:'未引用课程资料',retrieval:'课程资料',gap:'未匹配原文'}
-const panels={video:'动画微课',catalog:'微课目录',answer:'专注阅读',turns:'对话目录',library:'课程资料库',graph:'知识图谱',growth:'我的成长',enhance:'优化提问',feed:'知识投喂',review:'学生问答'}
+const labels={rag:'含课程引用',reasoning:'未引用课程资料',retrieval:'课程资料',gap:'未匹配原文',incomplete:'回答未完成'}
+const panels={lab:'实验智能体',video:'动画微课',catalog:'微课目录',answer:'专注阅读',turns:'对话目录',library:'课程资料库',graph:'知识图谱',growth:'我的成长',enhance:'优化提问',feed:'知识投喂',review:'学生问答'}
 const panel=shallowRef<keyof typeof panels>()
 const drawer=ref<HTMLDialogElement>()
 const category=ref('')
@@ -650,7 +652,11 @@ async function sendMessage(retry?:CourseMessage){
   const msg=messages.value[aiIdx]
   void scrollToBottom()
   try{
-    const result=await streamCourse(currentSessionId.value,msg,controller.signal,chunk=>frameBatch.push(chunk))
+    const result=await streamCourse(currentSessionId.value,msg,controller.signal,chunk=>frameBatch.push(chunk),(session,turn)=>{
+      if(streamSeq!==activeStreamSeq)return
+      currentSessionId.value=session
+      msg.turnId=turn
+    })
     if(streamSeq!==activeStreamSeq) return
     frameBatch.flush()
     currentSessionId.value=result.session_id!
@@ -669,6 +675,11 @@ async function sendMessage(retry?:CourseMessage){
     msg.local_status=controller.signal.aborted?'stopped':'error'
     const reason=error instanceof Error ? error.message : ''
     if(!controller.signal.aborted) msg.local_stage=reason==='passages'?'教材片段失效，请移除后重新选择。':reason==='busy'?'提问较多，请稍后重试。':'未能完成回答，请检查连接后重试。'
+    if(reason==='storage')msg.local_stage='暂时无法确认问题已保存，请稍后重试。'
+    if(msg.turnId){
+      msg.local_stage=controller.signal.aborted?'已停止生成。问题已保存。':'连接中断，问题已保存，可在历史对话查看。'
+      void refreshSessions().catch(()=>undefined)
+    }
     if(!inputText.value && !retry && !attached.value.length){
       inputText.value=text
       replying.value=scope.reply
@@ -817,6 +828,9 @@ watch(isMobile,()=>{desktopSessionPanelOpen.value=false; mobileSessionOpen.value
         <select v-if="!empty" class="export" aria-label="导出对话" @change="handleConversationExport(($event.target as HTMLSelectElement).value);($event.target as HTMLSelectElement).value=''" :disabled="isLoading">
           <option value="">导出</option><option value="markdown">Markdown</option><option value="word">Word</option><option value="excel">Excel (CSV)</option>
         </select>
+        <button class="lab-btn nav-btn" title="打开实验智能体" @click="open('lab')">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></svg>实验
+        </button>
         <button class="graph-btn nav-btn" :disabled="!course" @click="open('graph')">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M12 8v4m-7 4v-4h14v4"/></svg>知识图谱
         </button>
@@ -862,10 +876,13 @@ watch(isMobile,()=>{desktopSessionPanelOpen.value=false; mobileSessionOpen.value
           <div class="reader messages-pane" @scroll="onMessagesScroll">
           <div v-if="messagesLoading" role="status">正在加载对话…</div>
           <div v-else-if="empty" class="greet">
-            <h1>这节课，哪里没听懂？<span class="prompt-cursor" aria-hidden="true"></span></h1>
-            <p v-if="loadingError" role="alert">课程资料连接失败，请刷新页面重试。</p>
-            <p v-else-if="!course" role="status">正在连接课程资料…</p>
-            <p v-else>结合 {{ Object.keys(course.catalog['课件']).length }} 份课件、教材和实验讲义解答，点击引用就能核对原文。</p>
+            <div class="greeting-text">
+              <h1>今天想弄懂什么？<span class="prompt-cursor" aria-hidden="true"></span></h1>
+              <p v-if="loadingError" role="alert">课程资料连接失败，请刷新页面重试。</p>
+              <p v-else-if="!course" role="status">正在连接课程资料…</p>
+              <p v-else>从 {{ Object.keys(course.catalog['课件']).length }} 份课件、教材和实验讲义中找答案，<br/>沿着引用读原文，跟着动画看系统运行。</p>
+            </div>
+            <HelloChip @play="openVideo('01v')"/>
           </div>
 
           <!-- 消息列表 -->
@@ -882,11 +899,21 @@ watch(isMobile,()=>{desktopSessionPanelOpen.value=false; mobileSessionOpen.value
               <div class="msg-bubble assistant-bubble">
                 <div v-if="msg.result" class="answer-heading">
                   <strong>小核</strong><span>{{labels[msg.result.answer_source]}}</span>
+                  <span v-if="msg.turnId && !msg.result.incomplete" class="stored">
+                    <svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><path d="M4 9l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>已保存
+                  </span>
                   <button v-if="sourceTopic && msg===messages.at(-1)" class="answer-source" @click="openSource(sourceTopic)">
                     <span aria-hidden="true">&lt;/&gt;</span> {{sourceTopic}}源码
                   </button>
                 </div>
                 <ChatMarkdown v-if="msg.content" :content="msg.content" :count="msg.result?.refs.length" />
+                <details v-if="msg.result?.partial_answer" class="interrupted">
+                  <summary>查看中断前的部分回答</summary><p>{{msg.result.partial_answer}}</p>
+                </details>
+                <div v-if="msg.result?.incomplete" class="retry-control-bar">
+                  {{msg.content?'以上是已保存的部分回答。':'问题已保存，尚无回答正文。'}}
+                  <button :disabled="isLoading" @click="sendMessage(msg)">重新回答</button>
+                </div>
                 <StreamStatus v-if="msg.local_status==='streaming' && isLoading && msg===messages.at(-1)" :msg="msg" :provider="provider"/>
 
                 <div v-if="msg.local_status==='error' || msg.local_status==='stopped'" class="retry-control-bar">
@@ -900,7 +927,7 @@ watch(isMobile,()=>{desktopSessionPanelOpen.value=false; mobileSessionOpen.value
                   </button>
                 </div>
                 <div class="answer-footer">
-                <div v-if="msg.result && !isLoading" class="response-tools">
+                <div v-if="msg.result && !msg.result.incomplete && !isLoading" class="response-tools">
                   <button class="focus-open" @click="readAnswer(msg)">专注阅读</button>
                   <button @click="copy(msg)">复制</button>
                   <button @click="editQuestion(msg)">编辑重问</button>
@@ -1028,6 +1055,8 @@ watch(isMobile,()=>{desktopSessionPanelOpen.value=false; mobileSessionOpen.value
     </main>
     <dialog ref="drawer" :class="panel" :aria-label="panel?panels[panel]:undefined" @close="panel=undefined;focusedAnswer=undefined" @click.self="drawer?.close()">
       <div class="drawer-inside">
+        <LabAgent v-if="panel==='lab'" :account="account" :provider="course?.online?(course.thinking_modes?.low||course.provider):null"
+          @close="drawer?.close()" @saved="refreshSessions().catch(()=>undefined)"/>
         <LessonCatalog v-if="panel==='catalog'" :start="currentVideo.number" @video="openVideo" @close="drawer?.close()"/>
         <VideoLesson v-if="panel==='video'" :key="currentVideo.id" :lesson="currentVideo" :start="videoStart" @ask="lessonQuestion"
           :back-label="videoOrigin==='graph'?'返回图谱':videoOrigin==='library'?'返回课件':''"
@@ -1923,13 +1952,29 @@ watch(isMobile,()=>{desktopSessionPanelOpen.value=false; mobileSessionOpen.value
 .course-body{position:relative;container:workspace / inline-size;--chat-gutter:clamp(16px,2.25%,36px)}
 .chat-body{position:relative}
 .course-body.empty :deep(.examples){margin-inline:auto}
-.course-body.empty{display:block;padding-top:clamp(20px,5.5vh,64px);overflow:auto;background:radial-gradient(ellipse at 88% 0%,#dff7f780,transparent 54%),linear-gradient(156deg,#eef4ff 0%,#f8faff 46%,#f5f8fe 100%)}
+.course-body.empty{display:block;padding-top:clamp(10px,2vh,28px);overflow:auto;background:radial-gradient(ellipse 58% 45% at 80% 4%,#d8f4ff,transparent),linear-gradient(165deg,#eef4ff,#f8faff 52%,#f2f6fd)}
+.greet{display:grid;align-items:center;grid-template-columns:minmax(330px,1fr) minmax(280px,41%);gap:12px}
+.greeting-text p{font-size:clamp(15px,1.18vw,18px);line-height:1.85;color:#415e80}
+.empty .modes{margin-top:8px;gap:5px}
+@container workspace (min-width:890px){.empty .modes{margin-top:-13px}}
+.empty .modes button{font-weight:550;border-radius:11px;padding:9px 14px}
+.empty .modes button[aria-pressed=true]{background:#173968;color:#fff;box-shadow:0 4px 12px #1736661c}
+.interrupted{margin-top:12px;padding:10px 14px;border-radius:10px;background:#fff6df;color:#755013}
+.interrupted p{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 0}
+@container workspace (max-width:680px){
+  .greet{display:block}
+  .greet h1{font-size:26px}
+  .greeting-text p{font-size:14px;line-height:1.6;margin-top:5px}
+  .greeting-text br{display:none}
+  .empty .modes button{font-size:13px;padding:8px;gap:5px}
+}
 .prompt-cursor{display:inline-block;width:.43em;height:.1em;background:#18887e;border-radius:2px;vertical-align:baseline}
 .greet h1{font-weight:700;letter-spacing:.01em}
-.empty .chat-input-shell{border-radius:20px;border:1px solid #b1c9f4;background:#fff;box-shadow:0 8px 26px #2455940d}
+.empty .chat-input-shell{border-radius:20px;border:1px solid transparent;background:linear-gradient(white,white) padding-box,linear-gradient(115deg,#a6bdf7,#bbd8ff 54%,#76d8d4) border-box;box-shadow:0 9px 26px #183d8110}
 .chat-input-shell:focus-within{border-color:#437ae3;box-shadow:0 0 0 3px #3f79ed1a,0 10px 32px #27497810}
+.empty .chat-input-shell:focus-within{background:linear-gradient(white,white) padding-box,linear-gradient(110deg,#346aff,#16b2c6,#386afd) border-box;box-shadow:0 0 0 3px #447ef51a,0 10px 32px #27497814}
 .chat-input-shell .chat-input{font-size:16px}
-.tools button[type=submit]{background:#285ed7;border-radius:12px;transition:background .2s,box-shadow .2s}
+.tools button[type=submit]{background:linear-gradient(120deg,#1264ef,#374edf);border-radius:12px;transition:background .2s,box-shadow .2s}
 .tools button[type=submit]:enabled:hover{background:#1848bc;box-shadow:0 4px 12px #245ada38}
 .tools button[type=submit]:disabled{opacity:1;background:#7696d4}
 .topbar #reset{color:white;background:#245bce;border-color:transparent;white-space:nowrap}
@@ -1938,6 +1983,7 @@ watch(isMobile,()=>{desktopSessionPanelOpen.value=false; mobileSessionOpen.value
 .message-row .user-bubble{background:#e5efff;border-color:#c6d8fc;box-shadow:none}
 .answer-heading{display:flex;align-items:center;gap:9px;font-size:13px;color:#587096;margin-bottom:10px;flex-wrap:wrap}
 .answer-heading strong{font-size:15px;color:#17365f}
+.answer-heading .stored{display:inline-flex;align-items:center;color:#157368;gap:2px}
 .answer-source{margin-left:auto;display:flex;align-items:center;gap:6px;padding:5px 10px;background:#e6f7f3;color:#08675e;font-size:13px}
 .answer-source span{font-family:monospace}
 .answer-source:hover{background:#cef0e9}
@@ -2032,6 +2078,17 @@ dialog.turns{width:min(460px,100vw)}
 .account span{margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .account button{padding:4px;color:var(--blue);flex:none}
 dialog.feed{width:min(720px,100vw)}
+dialog.lab{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;background:#101b30}
+.topbar .lab-btn{background:#e0f5f1;color:#07695f;font-weight:650}
+.topbar .lab-btn:hover{background:#c9eee7;color:#03574e}
+@media(min-width:481px){
+  .topbar .lab-btn{margin-left:auto}
+  .topbar .graph-btn{margin-left:0}
+}
+@media(max-width:1330px){
+  .topbar{flex-wrap:wrap}
+  .topbar .account{width:100%;margin:0;padding:3px 0 0;border:0;border-top:1px solid #eef3fb}
+}
 dialog.review{margin:auto;width:min(1180px,96vw);height:min(920px,94dvh);border-radius:16px}
 @media(max-width:760px){dialog.review{width:100vw;height:100dvh;border-radius:0}}
 .tools .scope{max-width:46%}

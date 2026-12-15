@@ -11,6 +11,11 @@ defineProps<{ busy:boolean; online:boolean; provider?:string|null; mobile?:boole
     </div>
     <div class="dh-avatar-area" :class="{busy}">
       <svg class="signal" viewBox="0 0 260 180" aria-hidden="true">
+        <g class="orbit" stroke="#6abffa" fill="none">
+          <circle cx="130" cy="90" r="117" opacity=".26"/>
+          <circle cx="130" cy="90" r="123" stroke-dasharray="1 7" opacity=".6" stroke-width="2"/>
+          <circle cx="130" cy="90" r="117" stroke-dasharray="39 145" stroke="#87fff4" stroke-width="2"/>
+        </g>
         <path d="M0 60H22L39 43H70M260 120H236L213 143H189M260 48H230L200 18H169M0 136H30L49 155H80"/>
         <circle cx="22" cy="60" r="3"/><circle cx="236" cy="120" r="3"/>
         <circle cx="230" cy="48" r="3"/><circle cx="30" cy="136" r="3"/>
@@ -105,16 +110,22 @@ defineProps<{ busy:boolean; online:boolean; provider?:string|null; mobile?:boole
 .mobile .intro{font-size:12px;margin-top:9px;line-height:1.55}
 .mobile .dh-title,.mobile .status{font-size:12px}
 .mobile.compact{display:none}
-.signal{position:absolute;width:100%;z-index:-1;pointer-events:none}
+.signal{position:absolute;width:100%;z-index:-1;pointer-events:none;overflow:visible}
+.signal .orbit circle{fill:none}
+.mobile .orbit{display:none}
 .signal path{stroke:#78e8fd66;stroke-width:1;fill:none}
 .signal circle{fill:#99f5f6}
 @media(prefers-reduced-motion:no-preference){
+  .orbit{transform-origin:130px 90px;transition:transform 1s ease}
+  .dh-avatar-area:hover .orbit{transform:rotate(45deg)}
+  .busy .orbit{animation:read-docs 9s linear infinite}
   .dh-avatar-area :deep(img){animation:hover-unit 5.8s ease-in-out infinite}
   .dh-avatar-area::after{animation:powered 5.8s ease-in-out infinite}
   .busy .signal path{stroke-dasharray:6 5;animation:process 1.1s linear infinite;stroke:#7df9f4}
   .busy::after{animation-duration:1.3s}
   .dh-panel:has(.busy) .status i{animation:powered 1.2s infinite}
 }
+@keyframes read-docs{to{transform:rotate(360deg)}}
 @keyframes hover-unit{50%{transform:translateY(-5px)}}
 @keyframes powered{50%{opacity:.55;transform:scale(.93)}}
 @keyframes process{to{stroke-dashoffset:-44}}
