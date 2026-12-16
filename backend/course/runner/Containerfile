@@ -1,0 +1,12 @@
+FROM ubuntu:24.04
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    python3-minimal gcc-riscv64-unknown-elf binutils-riscv64-unknown-elf qemu-system-misc \
+    && rm -rf /var/lib/apt/lists/* && mkdir /work
+COPY kernel_project.py runner/execute.py /opt/oslab/
+RUN chmod 0555 /opt/oslab && chmod 0444 /opt/oslab/execute.py /opt/oslab/kernel_project.py
+USER 10001:10001
+WORKDIR /work
+RUN /usr/bin/python3 -B -c "import sys; sys.path.insert(0, '/opt/oslab'); import execute, kernel_project; kernel_project.validate(kernel_project.START)" \
+    && riscv64-unknown-elf-gcc -dumpfullversion && qemu-system-riscv64 --version
+ENV TMPDIR=/work
+ENTRYPOINT ["/usr/bin/python3","-B","-u","/opt/oslab/execute.py"]

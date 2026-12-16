@@ -14,6 +14,7 @@ export const charCount=(text:string)=>Array.from(text).length
 export type Scope = {category:string, chapter:string}
 export type CourseMessage = ChatMessage & Scope & {
   lab?:{source:string}
+  project?:{version:number,file:string,run_id?:number}
   effort?:Effort
   thinking?:boolean
   turnId?:number
@@ -22,7 +23,7 @@ export type CourseMessage = ChatMessage & Scope & {
   reply?:boolean
   quiz?:boolean
   counted?:boolean
-  result?:{session_id?:number,turn_id?:number,answer:string,generated:boolean,answer_source:'rag'|'reasoning'|'gap'|'retrieval'|'incomplete',refs:Source[],incomplete?:boolean,partial_answer?:string}
+  result?:{session_id?:number,turn_id?:number,answer:string,generated:boolean,answer_source:'rag'|'reasoning'|'gap'|'retrieval'|'incomplete',refs:Source[],incomplete?:boolean,partial_answer?:string,edits?:Record<string,string>,edit_error?:string}
 }
 export function useCourse(){
   const course=shallowRef<Course>()
@@ -45,11 +46,12 @@ export async function streamCourse(sessionId:number|null,msg:CourseMessage,signa
   // The server resolves the saved dialogue for this account, including turns outside the browser view.
   const response=await fetch('./api/chat',{
     method:'POST',headers:headers(),signal,
-    body:JSON.stringify({question:msg.local_request_text,lab:msg.lab,reasoning_effort:msg.effort,session_id:sessionId,reply:!!msg.reply,category:msg.category,chapter:msg.chapter,
+    body:JSON.stringify({question:msg.local_request_text,lab:msg.lab,project:msg.project,reasoning_effort:msg.effort,session_id:sessionId,reply:!!msg.reply,category:msg.category,chapter:msg.chapter,
       passages:msg.passages?.map(item=>item.passage_id),before_turn_id:msg.beforeTurn,message_id:msg.id})
   })
   if(response.status===400 && msg.passages?.length)throw Error('passages')
   if(response.status===401) window.dispatchEvent(new Event('course:expired'))
+  if(response.status===409 && msg.project)throw Error('projectChanged')
   if(response.status===429) throw Error('busy')
   if(response.status===503)throw Error('storage')
   if(!response.ok || !response.body) throw Error('unavailable')

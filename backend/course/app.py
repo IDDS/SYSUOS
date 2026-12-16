@@ -2,6 +2,7 @@ import asyncio
 import sqlite3
 import accounts
 import lab_agent
+import os_lab
 from chunking import build_text_chunks
 from fastapi import Depends, Request
 from fastapi.exceptions import RequestValidationError
@@ -176,6 +177,7 @@ class Library:
 async def lifespan(app):
     global library, client
     accounts.initialize()
+    os_lab.initialize()
     library = load_library()
     async with httpx.AsyncClient(timeout=httpx.Timeout(40, read=600), trust_env=False) as client:
         yield
@@ -183,11 +185,14 @@ async def lifespan(app):
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(accounts.router)
+app.include_router(os_lab.router)
 app.include_router(paper_routes(papers))
 
 
 @app.exception_handler(RequestValidationError)
 async def invalid(request, error):
+    if request.url.path.startswith("/api/lab/"):
+        return JSONResponse({"detail":"请检查实验文件、大小和版本号。"},422)
     return JSONResponse({"detail":"请检查输入格式，账号 3 至 32 位，密码 10 至 128 位。"},422)
 
 
@@ -197,6 +202,10 @@ async def private_api(request:Request, call_next):
         return await call_next(request)
     if request.headers.get("sec-fetch-site") in {"cross-site","same-site"}:
         return JSONResponse({"detail":"请从课程页面操作"},403)
+    if request.url.path.startswith("/api/lab/") and request.method in ("PUT", "POST"):
+        length = request.headers.get("content-length", "")
+        if not re.fullmatch(r"[0-9]{1,6}", length) or int(length) > 420000:
+            return JSONResponse({"detail":"请检查实验文件大小，项目上限 64 KiB。"},413)
     if request.method not in {"GET","HEAD"} and request.headers.get("content-type","").split(";")[0]!="application/json":
         return JSONResponse({"detail":"请求格式错误"},415)
     response=await call_next(request)
@@ -257,6 +266,7 @@ class Exchange(BaseModel):
 
 
 class Query(BaseModel):
+    project: os_lab.Selection | None = None
     lab: lab_agent.LabFile | None = None
     _lab_result: dict | None = PrivateAttr(default=None)
     reasoning_effort: Literal["low","high"] = "low"
@@ -366,6 +376,8 @@ PROMPT = """你是大学操作系统课程助教。只讨论操作系统及课�
 
 def payload(query, refs, stream):
     messages = [{"role": "system", "content": PROMPT}]
+    if query.project:
+        messages[0]["content"] = os_lab.INSTRUCTIONS
     if query.lab is not None:
         messages[0]["content"] += lab_agent.INSTRUCTIONS
     if query.category == PAPER or any(r["category"] == PAPER for r in refs):
@@ -409,7 +421,8 @@ def payload(query, refs, stream):
     if query.lab is not None:
         content["main.S"] = query.lab.source
         content["RV64 教学模拟记录"] = query._lab_result
-    messages.append({"role": "user", "content": json.dumps(content, ensure_ascii=False)})
+    messages.append({"role": "user", "content": os_lab.model_input(query) if query.project
+                     else json.dumps(content, ensure_ascii=False)})
     data = dict(model=model_for(query.reasoning_effort), messages=messages, stream=stream)
     if URL == DEEPSEEK_URL:
         data["max_tokens"] = DEEPSEEK_OUTPUT_CEILING
@@ -503,15 +516,20 @@ def result(answer, refs):
 MODEL_ERRORS = (TimeoutError, httpx.HTTPError, KeyError, ValueError, IndexError, TypeError, AttributeError)
 
 
+def model_error_message(error):
+    if error is None:
+        return "当前未启用大模型。"
+    failure = model_failure_details(error)
+    kind = "quota" if failure["upstream_status"] == 402 else failure["error_kind"]
+    return {"invalid_credential": "模型认证失败，请联系课程教师。",
+            "quota": "模型账户余额不足，请联系课程教师。",
+            "rate_limit": "模型繁忙，请稍后重试。",
+            "timeout": "等待模型超时，请稍后重试。",
+            "network": "模型服务连接失败，请稍后重试。"}.get(kind, "模型暂时无法完成回答。")
+
+
 def fallback(refs, error=None, query=None):
-    reason = "当前未启用大模型。"
-    if error is not None:
-        failure = model_failure_details(error)
-        kind = "quota" if failure["upstream_status"] == 402 else failure["error_kind"]
-        reason = {"invalid_credential": "模型认证失败，请联系课程教师。",
-                  "quota": "模型账户余额不足，请联系课程教师。",
-                  "rate_limit": "模型繁忙，请稍后重试。",
-                  "timeout": "等待模型超时，请稍后重试。"}.get(kind, "模型暂时无法完成回答。")
+    reason = model_error_message(error)
     hint = "请查看下方检索结果。" if refs else "未找到相关段落，请换个关键词或扩大检索范围。"
     if refs and refs[0]["category"] == PAPER:
         body = "\n\n".join(f"[{i}] {r['chapter']} · {r['file']} PDF 第 {r['page']} 页\n{r['text'][:260]}…"
@@ -549,6 +567,8 @@ def run_lab(file: lab_agent.LabFile, user=Depends(accounts.current)):
 
 @app.post("/api/ask")
 async def complete(query:Query,user=Depends(accounts.current)):
+    if query.project:
+        raise HTTPException(400, "内核实验请使用流式会话。")
     saved = begin_turn(user["id"], query)
     answer=await ask(query)
     accounts.update_answer(user["id"], saved, answer)
@@ -556,10 +576,15 @@ async def complete(query:Query,user=Depends(accounts.current)):
 
 
 def begin_turn(uid, query):
+    if query.project and (query.lab or query.passages or query.category or query.chapter
+                          or query.reply or query.history or query.previous):
+        raise HTTPException(400, "请使用独立的内核实验对话。")
     prepare_context(uid, query)
     admit(query)
     if query.lab is not None:
         query._lab_result = lab_agent.simulate(query.lab.source)
+    elif query.project:
+        query._lab_result = os_lab.context(uid, query.project)
     try:
         return accounts.save_turn(uid, query, accounts.pending_answer())
     except sqlite3.Error as exc:
@@ -594,6 +619,15 @@ class CourseStream(StreamingResponse):
             await self.body_iterator.aclose()
 
 
+@app.post("/api/lab/boot")
+async def boot(version:os_lab.Revision, user=Depends(accounts.current)):
+    uid = user["id"]
+    await os_lab.ensure_runner()
+    files = os_lab.admit(uid, version.version)
+    return CourseStream(os_lab.events(uid, version.version, files), media_type="application/x-ndjson",
+                        headers={"Cache-Control":"no-store", "X-Accel-Buffering":"no"})
+
+
 @app.post("/api/chat")
 async def chat(query: Query,user=Depends(accounts.current)):
     uid = user["id"]
@@ -606,9 +640,11 @@ async def chat(query: Query,user=Depends(accounts.current)):
         next_write = 0
         try:
             async with slot():
-                refs = await asyncio.to_thread(retrieve, query)
-                if ONLINE:
-                    async with closing_stream(stream_tokens(query, refs)) as tokens:
+                refs = [] if query.project else await asyncio.to_thread(retrieve, query)
+                codex = query.project is not None and os_lab.CODEX
+                if ONLINE or codex:
+                    source = os_lab.codex_tokens(client, query) if codex else stream_tokens(query, refs)
+                    async with closing_stream(source) as tokens:
                         async for text in tokens:
                             if text is None:
                                 yield event(stage="thinking")
@@ -619,11 +655,21 @@ async def chat(query: Query,user=Depends(accounts.current)):
                                 persisted = len(parts)
                                 next_write = time.monotonic() + 1
                             yield event(delta=text)
-                    final = result("".join(parts), refs)
+                    if query.project and "".join(parts).strip():
+                        final = dict(answer="".join(parts), generated=True, refs=[], answer_source="reasoning")
+                    else:
+                        final = result("".join(parts), refs)
+                elif query.project:
+                    final = accounts.pending_answer("当前未启用编程模型。提问与代码已保存，请联系课程教师。")
                 else:
                     final = fallback(refs, query=query)
         except MODEL_ERRORS as exc:
-            final = fallback(refs, exc, query)
+            if query.project:
+                provider = "Codex" if os_lab.CODEX else "DeepSeek" if URL == DEEPSEEK_URL else "课程模型"
+                notice = f"【{provider}】{model_error_message(exc)}提问与代码已保存。"
+                final = accounts.pending_answer("".join(parts) or notice)
+            else:
+                final = fallback(refs, exc, query)
             if parts:
                 final["partial_answer"] = "".join(parts)
         except BaseException:
@@ -631,6 +677,13 @@ async def chat(query: Query,user=Depends(accounts.current)):
                 accounts.update_answer(uid, saved, accounts.pending_answer("".join(parts)))
             raise
         accounts.update_answer(uid, saved, final)
+        # The archived reply already contains the source. Only send parsed edits
+        # to the requesting editor, never replay them from an old conversation.
+        if query.project and final.get("generated"):
+            try:
+                final["edits"] = os_lab.proposal(final["answer"], query._lab_result["files"])
+            except ValueError as exc:
+                final["edit_error"] = str(exc)
         yield event(result={**final,**saved})
         yield f"data: [DONE:{query.message_id}]\n\n"
 

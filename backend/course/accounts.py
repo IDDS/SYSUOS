@@ -188,18 +188,23 @@ def save_turn(uid, query, answer):
         sid = query.session_id
         if sid is None:
             sid = con.execute("INSERT INTO threads(owner,title,created_at,updated_at) VALUES(?,?,?,?)",
-                              (uid, ("实验 · " if query.lab else "") + query.question[:48], now, now)).lastrowid
+                              (uid, ("实验 · " if query.lab or query.project else "") + query.question[:48], now, now)).lastrowid
         else:
             owned(con, uid, sid)
+            if query.project and not con.execute("""SELECT 1 FROM lab_inputs l
+                    JOIN turns t ON t.id=l.turn_id WHERE t.thread=?
+                    AND json_extract(l.report,'$.mode')='kernel' LIMIT 1""", (sid,)).fetchone():
+                raise HTTPException(400, "内核项目需要单独的实验对话。")
             con.execute("UPDATE threads SET updated_at=? WHERE id=?", (now,sid))
         tid = con.execute("""INSERT INTO turns(thread,question,answer,category,chapter,reply,created_at)
                             VALUES(?,?,?,?,?,?,?)""", (sid,query.question,json.dumps(answer,ensure_ascii=False),
                             query.category,query.chapter,query.reply,now)).lastrowid
         # Store the original prompt in turns.question once. Its code and trusted
         # simulation report commit with it, before any model request.
-        if query.lab is not None:
+        if query.lab is not None or query.project:
+            source = query.lab.source if query.lab else query._lab_result["files"][query.project.file]
             con.execute("INSERT INTO lab_inputs(turn_id,source,report) VALUES(?,?,?)",
-                        (tid,query.lab.source,json.dumps(query._lab_result,ensure_ascii=False)))
+                        (tid,source,json.dumps(query._lab_result,ensure_ascii=False)))
     return dict(session_id=sid,turn_id=tid)
 
 
@@ -208,7 +213,8 @@ def latest_lab(user=Depends(current)):
     with db() as con:
         row = con.execute("""SELECT t.thread AS session_id,l.source FROM lab_inputs l
             JOIN turns t ON t.id=l.turn_id JOIN threads s ON s.id=t.thread
-            WHERE s.owner=? AND NOT s.hidden ORDER BY t.id DESC LIMIT 1""", (user["id"],)).fetchone()
+            WHERE s.owner=? AND NOT s.hidden AND COALESCE(json_extract(l.report,'$.mode'),'')!='kernel'
+            ORDER BY t.id DESC LIMIT 1""", (user["id"],)).fetchone()
         return dict(row) if row else {}
 
 

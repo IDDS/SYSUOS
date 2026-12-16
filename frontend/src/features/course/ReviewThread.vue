@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onMounted, onUnmounted, shallowRef, useTemplateRef, watch } from 'vue'
+import LabReply from './LabReply.vue'
 import ChatMarkdown from '../../components/chat/ChatMarkdown.vue'
 import CourseSources from './CourseSources.vue'
 import { api } from './api'
@@ -10,7 +11,7 @@ import type { LabReport } from './useLabAgent'
 const props=defineProps<{turnId:number, revealed:boolean}>()
 defineEmits<{back:[]}>()
 type Turn = {id:number, question:string, reply:boolean, chapter:string,
-  created_at:string, result:NonNullable<CourseMessage['result']>,lab_source?:string,lab_report?:LabReport}
+  created_at:string, result:NonNullable<CourseMessage['result']>,lab_source?:string,lab_report?:LabReport & {mode?:string,version?:number,provider?:string,file?:string,files?:Record<string,string>,run?:{status:string,output:string}}}
 type Context = {items:Turn[], name?:string, hidden?:boolean, older?:boolean, newer?:boolean}
 type Direction = 'around'|'before'|'after'
 const turns=shallowRef<Turn[]>([])
@@ -94,7 +95,13 @@ watch(()=>props.revealed,reveal,{flush:'post'})
           <b v-if="turn.id===turnId">当前选中</b>
         </div>
         <p class="question">{{turn.question}}</p>
-        <details v-if="turn.lab_report" class="lab-snapshot">
+        <details v-if="turn.lab_report?.mode==='kernel'" class="lab-snapshot">
+          <summary>内核项目 v{{turn.lab_report.version}} · {{turn.lab_report.file}} · {{turn.lab_report.provider}}</summary>
+          <details v-for="(code,file) in turn.lab_report.files" :key="file"><summary>{{file}}</summary><pre>{{code}}</pre></details>
+          <pre v-if="turn.lab_report.run">{{turn.lab_report.run.status}} · {{turn.lab_report.run.output}}</pre>
+          <p v-else>此版本提问前暂无运行记录。</p>
+        </details>
+        <details v-else-if="turn.lab_report" class="lab-snapshot">
           <summary>提交时的 main.S 与模拟记录 · {{turn.lab_report.trace.length}} 步</summary>
           <pre>{{turn.lab_source}}</pre>
           <div v-for="(step,index) in turn.lab_report.trace" :key="index">第 {{step.line}} 行 · {{step.text}}</div>
@@ -108,7 +115,8 @@ watch(()=>props.revealed,reveal,{flush:'post'})
           <span>{{turn.result.incomplete?'回答未完成':turn.result.generated?'助教回答':'检索结果'}}</span>
           <span class="gap" v-if="!turn.result.incomplete && !turn.result.refs.length">无匹配资料</span>
         </div>
-        <ChatMarkdown v-if="turn.result.answer" :content="turn.result.answer" :count="turn.result.refs.length"/>
+        <LabReply v-if="turn.lab_report?.mode==='kernel'&&turn.result.answer" :content="turn.result.answer"/>
+        <ChatMarkdown v-else-if="turn.result.answer" :content="turn.result.answer" :count="turn.result.refs.length"/>
         <p v-else>问题已保存，尚无回答正文。</p>
         <details v-if="turn.result.partial_answer"><summary>查看中断前的部分回答</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">{{turn.result.partial_answer}}</p></details>
         <CourseSources :refs="turn.result.refs"/>

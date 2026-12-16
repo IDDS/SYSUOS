@@ -63,6 +63,7 @@ const labels={rag:'含课程引用',reasoning:'未引用课程资料',retrieval:
 const panels={lab:'实验智能体',video:'动画微课',catalog:'微课目录',answer:'专注阅读',turns:'对话目录',library:'课程资料库',graph:'知识图谱',growth:'我的成长',enhance:'优化提问',feed:'知识投喂',review:'学生问答'}
 const panel=shallowRef<keyof typeof panels>()
 const drawer=ref<HTMLDialogElement>()
+const experimentMode=shallowRef<'kernel'|'assembly'>('kernel')
 const category=ref('')
 const chapter=ref('')
 const mode=ref(0)
@@ -1055,7 +1056,7 @@ watch(isMobile,()=>{desktopSessionPanelOpen.value=false; mobileSessionOpen.value
     </main>
     <dialog ref="drawer" :class="panel" :aria-label="panel?panels[panel]:undefined" @close="panel=undefined;focusedAnswer=undefined" @click.self="drawer?.close()">
       <div class="drawer-inside">
-        <LabAgent v-if="panel==='lab'" :account="account" :provider="course?.online?(course.thinking_modes?.low||course.provider):null"
+        <LabAgent v-if="panel==='lab'" :key="experimentMode" :kind="experimentMode" @switch-mode="experimentMode=$event" :account="account" :provider="course?.online?(course.thinking_modes?.low||course.provider):null"
           @close="drawer?.close()" @saved="refreshSessions().catch(()=>undefined)"/>
         <LessonCatalog v-if="panel==='catalog'" :start="currentVideo.number" @video="openVideo" @close="drawer?.close()"/>
         <VideoLesson v-if="panel==='video'" :key="currentVideo.id" :lesson="currentVideo" :start="videoStart" @ask="lessonQuestion"

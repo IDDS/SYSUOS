@@ -57,6 +57,12 @@ async def main():
                         assert saved.json()["turns"][0]["answer"]["answer"] == final["answer"] == long_answer
                     else:
                         assert not final["generated"] and "课程知识点讲解" in final["answer"]
+                status = 402
+                with patch.object(app.os_lab, "CODEX", False):
+                    lab = await c.post("/api/chat", json={"question":"解释启动过程",
+                                       "project":{"version":0,"file":"main.c"}})
+                    assert "DeepSeek" in lab.text and "余额不足" in lab.text and "提问与代码已保存" in lab.text
+                    assert "upstream details hidden" not in lab.text and '"incomplete": true' in lab.text
                 status, effort = 200, "high"
                 request = dict(question="为什么？",history=history,reasoning_effort=effort)
                 direct = await c.post("/api/chat",json=request)
